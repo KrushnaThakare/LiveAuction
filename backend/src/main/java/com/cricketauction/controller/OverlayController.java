@@ -119,6 +119,10 @@ public class OverlayController {
                 .overlayMainRibbonSoldPulse(t.getOverlayMainRibbonSoldPulse() != null ? t.getOverlayMainRibbonSoldPulse() : true)
                 .overlayMainRibbonSoldLabel(t.getOverlayMainRibbonSoldLabel() != null ? t.getOverlayMainRibbonSoldLabel() : true)
                 .overlayShowIdleMainLogo(t.getOverlayShowIdleMainLogo() != null ? t.getOverlayShowIdleMainLogo() : true)
+                .overlayAudienceTextColor(t.getOverlayAudienceTextColor())
+                .overlayAudienceAccentColor(t.getOverlayAudienceAccentColor())
+                .overlayAudienceBidColor(t.getOverlayAudienceBidColor())
+                .overlayAudienceMutedColor(t.getOverlayAudienceMutedColor())
                 .build();
     }
 

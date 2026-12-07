@@ -16,6 +16,15 @@
   height: min(18vw, 120px);
 }
 
+.stageAudience .logoWrap {
+  width: min(46vw, 520px);
+  height: min(46vw, 520px);
+}
+
+.stageAudience .caption {
+  font-size: clamp(1.25rem, 3.2vw, 2rem);
+}
+
 .vignette {
   position: absolute;
   inset: 0;

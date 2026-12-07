@@ -53,4 +53,9 @@ public class BroadcastSettingsDto {
     private Boolean overlayMainRibbonSoldLabel;
     /** Main overlay: flashing tournament logo when auction idle */
     private Boolean overlayShowIdleMainLogo;
+    /** Audience display typography (hex or rgba) */
+    private String overlayAudienceTextColor;
+    private String overlayAudienceAccentColor;
+    private String overlayAudienceBidColor;
+    private String overlayAudienceMutedColor;
 }

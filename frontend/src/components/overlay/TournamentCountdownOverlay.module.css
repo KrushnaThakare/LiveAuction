@@ -190,6 +190,29 @@
   display: grid;
   place-items: center;
   min-height: clamp(220px, 34vh, 380px);
+  pointer-events: auto;
+}
+
+.continueBtn {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(12px, 2vh, 24px);
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 215, 100, 0.75);
+  background: rgba(10, 22, 48, 0.85);
+  color: #ffd76a;
+  font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 0 24px rgba(255, 199, 44, 0.35);
+}
+
+.continueBtn:hover {
+  background: rgba(255, 215, 100, 0.15);
 }
 
 .goText {

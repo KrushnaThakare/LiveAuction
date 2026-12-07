@@ -234,6 +234,18 @@ public class Tournament {
     @Builder.Default
     private Boolean overlayShowIdleMainLogo = true;
 
+    @Column(name = "overlay_audience_text_color", length = 32)
+    private String overlayAudienceTextColor;
+
+    @Column(name = "overlay_audience_accent_color", length = 32)
+    private String overlayAudienceAccentColor;
+
+    @Column(name = "overlay_audience_bid_color", length = 32)
+    private String overlayAudienceBidColor;
+
+    @Column(name = "overlay_audience_muted_color", length = 48)
+    private String overlayAudienceMutedColor;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

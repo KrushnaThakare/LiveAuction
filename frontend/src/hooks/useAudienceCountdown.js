@@ -18,10 +18,12 @@ export function useAudienceCountdown(auction, tournamentId) {
   const sawNullCountdownRef = useRef(false);
   /** True after we handle the first non-null countdown id (seed-only vs live). */
   const initializedNonNullRef = useRef(false);
+  const dismissedIdsRef = useRef(new Set());
 
   const dismiss = useCallback(() => {
     setActive(null);
     const id = normalizeCountdownId(lastIdRef.current);
+    if (id != null) dismissedIdsRef.current.add(id);
     if (id != null && tournamentId) {
       try {
         const key = `audience-countdown-seen:${tournamentId}`;
@@ -54,6 +56,7 @@ export function useAudienceCountdown(auction, tournamentId) {
       // Saw null first (OBS standby / fresh restart) — this id is a live trigger.
     }
 
+    if (dismissedIdsRef.current.has(id)) return;
     if (lastIdRef.current === id) return;
 
     let alreadySeen = false;

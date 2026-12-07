@@ -25,7 +25,7 @@ import { CINEMATIC_INTRO_MS } from '../constants/cinematicIntroTiming';
 import { GAVEL_SOLD_MS, GAVEL_UNSOLD_MS } from '../constants/gavelTiming';
 import { resolveSquadSize } from '../utils/squadFormation';
 import styles from './AuctionDisplay.module.css';
-import { overlayDisplayStyle } from '../utils/overlayDisplayTheme';
+import { audienceDisplayStyle, overlayDisplayStyle } from '../utils/overlayDisplayTheme';
 import TeamMaxBidStrip from '../components/overlay/TeamMaxBidStrip';
 import AudienceDisplayStudioMenu from '../components/overlay/AudienceDisplayStudioMenu';
 import AudienceSquadBoardLayer from '../components/overlay/AudienceSquadBoardLayer';
@@ -190,6 +190,7 @@ export default function AuctionDisplayPage() {
 
   const handleCountdownComplete = useCallback(() => {
     dismissCountdown();
+    setAudienceMode('audience');
     if (config?.overlayShowCinematicIntro === true && auction?.cinematicIntroLive !== false && player) {
       setIntroForceKey((k) => k + 1);
     }
@@ -218,7 +219,8 @@ export default function AuctionDisplayPage() {
   );
   const [categorySlot, ageSlot] = safeDetailSlots(player, config?.overlayAudienceDetailFields);
 
-  const screenStyle = overlayDisplayStyle(config, { includeBackground: true });
+  const screenStyle = audienceDisplayStyle(config, { includeBackground: true });
+  const countdownBackgroundStyle = overlayDisplayStyle(config, { includeBackground: true });
   const logoSrc = config?.logoUrl ? resolveUrl(config.logoUrl) : null;
 
   return (
@@ -416,7 +418,7 @@ export default function AuctionDisplayPage() {
           tournamentName={config?.auctionDisplayName || config?.tournamentName || title}
           logoUrl={config?.logoUrl}
           countdownSeconds={countdownActive.seconds}
-          backgroundStyle={screenStyle}
+          backgroundStyle={countdownBackgroundStyle}
           onComplete={handleCountdownComplete}
         />
       )}
@@ -444,7 +446,7 @@ export default function AuctionDisplayPage() {
       )}
 
       {audienceMode === 'tournamentLogo' && (
-        <TournamentLogoFlashLayer config={config} title={title} />
+        <TournamentLogoFlashLayer config={config} title={title} variant="audience" />
       )}
     </main>
   );

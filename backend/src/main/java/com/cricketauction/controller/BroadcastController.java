@@ -103,6 +103,18 @@ public class BroadcastController {
         if (d.getOverlayMainRibbonSoldPulse() != null) t.setOverlayMainRibbonSoldPulse(d.getOverlayMainRibbonSoldPulse());
         if (d.getOverlayMainRibbonSoldLabel() != null) t.setOverlayMainRibbonSoldLabel(d.getOverlayMainRibbonSoldLabel());
         if (d.getOverlayShowIdleMainLogo() != null) t.setOverlayShowIdleMainLogo(d.getOverlayShowIdleMainLogo());
+        if (d.getOverlayAudienceTextColor() != null) {
+            t.setOverlayAudienceTextColor(d.getOverlayAudienceTextColor().isBlank() ? null : d.getOverlayAudienceTextColor().trim());
+        }
+        if (d.getOverlayAudienceAccentColor() != null) {
+            t.setOverlayAudienceAccentColor(d.getOverlayAudienceAccentColor().isBlank() ? null : d.getOverlayAudienceAccentColor().trim());
+        }
+        if (d.getOverlayAudienceBidColor() != null) {
+            t.setOverlayAudienceBidColor(d.getOverlayAudienceBidColor().isBlank() ? null : d.getOverlayAudienceBidColor().trim());
+        }
+        if (d.getOverlayAudienceMutedColor() != null) {
+            t.setOverlayAudienceMutedColor(d.getOverlayAudienceMutedColor().isBlank() ? null : d.getOverlayAudienceMutedColor().trim());
+        }
         tournamentService.saveTournament(t);
         if (wasEnabled && Boolean.FALSE.equals(t.getOverlayEnabled())) {
             overlayPushService.pushBroadcastDisabled(tournamentId);
@@ -196,6 +208,10 @@ public class BroadcastController {
                 .overlayMainRibbonSoldPulse(t.getOverlayMainRibbonSoldPulse() != null ? t.getOverlayMainRibbonSoldPulse() : true)
                 .overlayMainRibbonSoldLabel(t.getOverlayMainRibbonSoldLabel() != null ? t.getOverlayMainRibbonSoldLabel() : true)
                 .overlayShowIdleMainLogo(t.getOverlayShowIdleMainLogo() != null ? t.getOverlayShowIdleMainLogo() : true)
+                .overlayAudienceTextColor(t.getOverlayAudienceTextColor())
+                .overlayAudienceAccentColor(t.getOverlayAudienceAccentColor())
+                .overlayAudienceBidColor(t.getOverlayAudienceBidColor())
+                .overlayAudienceMutedColor(t.getOverlayAudienceMutedColor())
                 .build();
     }
 

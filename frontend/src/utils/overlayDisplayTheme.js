@@ -12,6 +12,24 @@ export function overlayFontFamily(fontKey) {
   }
 }
 
+function audienceColor(config, key, fallback) {
+  const raw = config?.[key];
+  if (typeof raw !== 'string' || !raw.trim()) return fallback;
+  return raw.trim();
+}
+
+/** Audience display: background + CSS variables for typography. */
+export function audienceDisplayStyle(config, options = {}) {
+  const base = overlayDisplayStyle(config, options);
+  return {
+    ...base,
+    '--audience-text': audienceColor(config, 'overlayAudienceTextColor', '#ffffff'),
+    '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', '#ffc72c'),
+    '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', '#00d26a'),
+    '--audience-muted': audienceColor(config, 'overlayAudienceMutedColor', 'rgba(255,255,255,0.62)'),
+  };
+}
+
 export function overlayDisplayStyle(config, options = {}) {
   const { includeBackground = false } = options;
   const style = {
