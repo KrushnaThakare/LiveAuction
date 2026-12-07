@@ -45,4 +45,12 @@ public class BroadcastSettingsDto {
     private java.util.List<String> overlayMainDetailFields;
     private Boolean overlayShowRecordBreak;
     private Integer overlayCountdownSeconds;
+    /** Main overlay: SOLD/UNSOLD stamp visibility duration (ms) */
+    private Integer overlayMainVerdictStampMs;
+    /** Main ribbon: pulse / blink on SOLD */
+    private Boolean overlayMainRibbonSoldPulse;
+    /** Main ribbon: show SOLD label in lower-third */
+    private Boolean overlayMainRibbonSoldLabel;
+    /** Main overlay: flashing tournament logo when auction idle */
+    private Boolean overlayShowIdleMainLogo;
 }

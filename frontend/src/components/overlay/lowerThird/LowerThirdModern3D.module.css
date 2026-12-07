@@ -214,6 +214,15 @@
   line-height: 1.15;
 }
 
+.soldCelebrate {
+  animation: ltSoldPulse 0.55s ease-in-out 5;
+}
+
+@keyframes ltSoldPulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 22px 48px rgba(0, 0, 0, 0.65)); }
+  50% { filter: brightness(1.2) drop-shadow(0 22px 48px rgba(16, 185, 129, 0.45)); }
+}
+
 .sold .bidBlock {
   animation: ltGoldFlash 0.85s ease;
 }

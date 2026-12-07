@@ -11,6 +11,8 @@ import { hasPlayerStats, statValue } from '../utils/playerStats';
 import { formatSquadPickLabel } from '../utils/formatters';
 import OverlayFullscreenButton from '../components/common/OverlayFullscreenButton';
 import OverlayMainPlayerPanel from '../components/overlay/OverlayMainPlayerPanel';
+import TournamentLogoFlashLayer from '../components/overlay/TournamentLogoFlashLayer';
+import { useOverlayVerdictStamp } from '../hooks/useOverlayVerdictStamp';
 import BidAmountDisplay from '../components/overlay/BidAmountDisplay';
 import styles from './OverlayBroadcast.module.css';
 import { mainOverlayScaledStyle, mainOverlayViewportStyle } from '../utils/overlayDisplayTheme';
@@ -91,8 +93,11 @@ export default function OverlayMainPage() {
     );
   }
 
-  const showVerdict = isSold || isUnsold;
-  const verdictStampKey = showVerdict ? `${auction?.sessionId || 'session'}-${status}` : 'idle';
+  const stampMs = config?.overlayMainVerdictStampMs ?? 5000;
+  const { visible: stampVisible, stampKey: verdictStampKey } = useOverlayVerdictStamp(auction, stampMs);
+  const showVerdictStamp = stampVisible && (isSold || isUnsold);
+  const lowerThird = isLowerThirdLayout(layout);
+  const showIdleLogo = status === 'IDLE' && config?.overlayShowIdleMainLogo !== false;
 
   const viewportStyle = mainOverlayViewportStyle(config);
   const scaledStyle = mainOverlayScaledStyle(config);
@@ -194,10 +199,13 @@ export default function OverlayMainPage() {
         />
       )}
       {showStatsIntro && <PlayerStatsOverlay player={player} />}
-      {showVerdict && (
+      {showIdleLogo && (
+        <TournamentLogoFlashLayer config={config} compact />
+      )}
+      {showVerdictStamp && (
         <div
           key={verdictStampKey}
-          className={`${styles.verdictStampStrip} ${isSold ? styles.verdictStampSold : styles.verdictStampUnsold}`}
+          className={`${styles.verdictStampStrip} ${lowerThird ? styles.verdictStampLowerThird : ''} ${isSold ? styles.verdictStampSold : styles.verdictStampUnsold}`}
           aria-live="polite"
         >
           <div className={styles.verdictStampSeal}>

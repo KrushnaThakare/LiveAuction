@@ -7,13 +7,17 @@ function normalizeCountdownId(id) {
 }
 
 /**
- * Audience Display — plays countdown only when a NEW signal arrives after mount.
- * Ignores persisted/stale ids on initial load so reopening the page stays idle.
+ * Audience Display / OBS countdown — plays when a NEW countdown id arrives after mount.
+ * If the first auction snapshot already has an id, treats it as stale (reopened tab).
+ * If we saw null first (standby), the first id is a live trigger and plays immediately.
  */
 export function useAudienceCountdown(auction, tournamentId) {
   const [active, setActive] = useState(null);
   const lastIdRef = useRef(null);
-  const seededRef = useRef(false);
+  /** True once we saw auction with no countdown id (standby / after restart). */
+  const sawNullCountdownRef = useRef(false);
+  /** True after we handle the first non-null countdown id (seed-only vs live). */
+  const initializedNonNullRef = useRef(false);
 
   const dismiss = useCallback(() => {
     setActive(null);
@@ -33,12 +37,21 @@ export function useAudienceCountdown(auction, tournamentId) {
 
   useEffect(() => {
     const id = normalizeCountdownId(auction?.audienceCountdownId);
+
+    if (auction != null && id == null) {
+      sawNullCountdownRef.current = true;
+      return;
+    }
     if (id == null) return;
 
-    if (!seededRef.current) {
-      seededRef.current = true;
-      lastIdRef.current = id;
-      return;
+    if (!initializedNonNullRef.current) {
+      initializedNonNullRef.current = true;
+      // Page opened while a countdown id was already persisted — do not replay.
+      if (!sawNullCountdownRef.current) {
+        lastIdRef.current = id;
+        return;
+      }
+      // Saw null first (OBS standby / fresh restart) — this id is a live trigger.
     }
 
     if (lastIdRef.current === id) return;

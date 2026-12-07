@@ -468,6 +468,16 @@
   pointer-events: none;
 }
 
+.verdictStampLowerThird {
+  --dock-bottom: clamp(28px, 4.5vh, 64px);
+  --dock-height: clamp(132px, 17vh, 188px);
+  bottom: calc(var(--dock-bottom) + var(--dock-height) + clamp(4px, 0.55vh, 8px));
+}
+
+.verdictStampLowerThird .verdictStampSeal {
+  transform: rotate(-3deg) scale(0.92);
+}
+
 .verdictStampSeal {
   position: relative;
   width: min(100%, 760px);
@@ -1042,6 +1052,17 @@
   100% { opacity: 0.94; letter-spacing: 0.2em; transform: scale(1); }
 }
 
+@keyframes ribbonSoldPulse {
+  0%, 100% {
+    box-shadow: 0 0 32px rgba(255, 199, 44, 0.22), 0 20px 60px rgba(0, 0, 0, 0.55);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 52px rgba(16, 185, 129, 0.55), 0 20px 60px rgba(0, 0, 0, 0.55);
+    filter: brightness(1.15);
+  }
+}
+
 @keyframes stampInkBurst {
   0% { opacity: 0; transform: scale(0.25); }
   35% { opacity: 0.34; transform: scale(1.05); }
@@ -1544,6 +1565,24 @@
 .hplSold {
   border-color: rgba(255, 199, 44, 0.65);
   box-shadow: 0 0 32px rgba(255, 199, 44, 0.22), 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+.hplSoldCelebrate {
+  animation: ribbonSoldPulse 0.55s ease-in-out 5;
+}
+
+.hplSoldRibbon {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 12px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 1000;
+  letter-spacing: 0.22em;
+  color: #0b8f4d;
+  background: rgba(16, 185, 129, 0.2);
+  border: 2px solid rgba(16, 185, 129, 0.65);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
 }
 
 .hplUnsold {

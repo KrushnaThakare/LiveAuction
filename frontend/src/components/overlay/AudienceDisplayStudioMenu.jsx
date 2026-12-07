@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LayoutGrid, Monitor, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LayoutGrid, Monitor, ChevronLeft, ChevronRight, Image, Timer } from 'lucide-react';
 import styles from './AudienceDisplayStudioMenu.module.css';
 
 export default function AudienceDisplayStudioMenu({
@@ -12,6 +12,7 @@ export default function AudienceDisplayStudioMenu({
 }) {
   const [open, setOpen] = useState(false);
   const squadMode = mode === 'squadBoard';
+  const logoMode = mode === 'tournamentLogo';
 
   const pickMode = (next) => {
     onModeChange(next);
@@ -33,12 +34,22 @@ export default function AudienceDisplayStudioMenu({
       {open && (
         <div className={styles.panel} role="menu">
           <p className={styles.panelTitle}>Studio</p>
-          {!squadMode ? (
-            <button type="button" className={styles.actionBtn} onClick={() => pickMode('squadBoard')}>
-              <LayoutGrid size={16} />
-              Team squad board
-            </button>
-          ) : (
+          {mode === 'audience' && (
+            <>
+              <button type="button" className={styles.actionBtn} onClick={() => pickMode('squadBoard')}>
+                <LayoutGrid size={16} />
+                Team squad board
+              </button>
+              <button type="button" className={styles.actionBtn} onClick={() => pickMode('tournamentLogo')}>
+                <Image size={16} />
+                Tournament logo (flash)
+              </button>
+              <p className={styles.panelHint}>
+                Countdown runs automatically when you trigger it from Live Auction. Uses Display Studio background.
+              </p>
+            </>
+          )}
+          {squadMode && (
             <>
               <button type="button" className={styles.actionBtn} onClick={() => pickMode('audience')}>
                 <Monitor size={16} />
@@ -57,6 +68,18 @@ export default function AudienceDisplayStudioMenu({
                   </button>
                 </div>
               )}
+            </>
+          )}
+          {logoMode && (
+            <>
+              <button type="button" className={styles.actionBtn} onClick={() => pickMode('audience')}>
+                <Monitor size={16} />
+                Back to audience display
+              </button>
+              <p className={styles.panelHint}>
+                <Timer size={12} className="inline mr-1" />
+                OBS: use Broadcast → Countdown Scene for a dedicated browser source.
+              </p>
             </>
           )}
         </div>

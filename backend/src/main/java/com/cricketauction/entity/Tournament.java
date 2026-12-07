@@ -218,6 +218,22 @@ public class Tournament {
     @Builder.Default
     private Integer overlayCountdownSeconds = 5;
 
+    @Column(name = "overlay_main_verdict_stamp_ms")
+    @Builder.Default
+    private Integer overlayMainVerdictStampMs = 5000;
+
+    @Column(name = "overlay_main_ribbon_sold_pulse")
+    @Builder.Default
+    private Boolean overlayMainRibbonSoldPulse = true;
+
+    @Column(name = "overlay_main_ribbon_sold_label")
+    @Builder.Default
+    private Boolean overlayMainRibbonSoldLabel = true;
+
+    @Column(name = "overlay_show_idle_main_logo")
+    @Builder.Default
+    private Boolean overlayShowIdleMainLogo = true;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

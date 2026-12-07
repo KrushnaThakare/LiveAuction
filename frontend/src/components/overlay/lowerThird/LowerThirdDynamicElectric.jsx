@@ -24,10 +24,11 @@ export default function LowerThirdDynamicElectric({
   const logo = resolveTeamLogoSrc(team);
   const status = auctionStatusLabel(auction?.status, isSold, isUnsold);
   const teamKey = auction?.highestBidderTeamId || auction?.highestBidderTeamName || 'none';
+  const soldPulse = config?.overlayMainRibbonSoldPulse !== false;
 
   return (
     <section
-      className={`${s.root} ${isSold ? s.sold : ''} ${isUnsold ? s.unsold : ''}`}
+      className={`${s.root} ${isSold ? s.sold : ''} ${isSold && soldPulse ? s.soldCelebrate : ''} ${isUnsold ? s.unsold : ''}`}
       key={sessionId}
       aria-live="polite"
     >

@@ -138,6 +138,8 @@ export default function BroadcastControlPage() {
     ['Unsold Screen', `${base}/overlay/unsold?tournamentId=${tid}${tokenQ}`],
     ['Break Screen', `${base}/overlay/break-screen?tournamentId=${tid}${tokenQ}`],
     ['Top 5 Sold', `${base}/overlay/top-sold?tournamentId=${tid}${tokenQ}`],
+    ['Tournament Logo (flash)', `${base}/overlay/tournament-logo?tournamentId=${tid}${tokenQ}`],
+    ['Countdown Scene', `${base}/overlay/countdown?tournamentId=${tid}${tokenQ}`],
   ];
 
   if (!tid) {
