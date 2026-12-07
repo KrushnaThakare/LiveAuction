@@ -1055,11 +1055,9 @@
 @keyframes ribbonSoldPulse {
   0%, 100% {
     box-shadow: 0 0 32px rgba(255, 199, 44, 0.22), 0 20px 60px rgba(0, 0, 0, 0.55);
-    filter: brightness(1);
   }
   50% {
     box-shadow: 0 0 52px rgba(16, 185, 129, 0.55), 0 20px 60px rgba(0, 0, 0, 0.55);
-    filter: brightness(1.15);
   }
 }
 

@@ -95,7 +95,9 @@ export default function OverlayMainPage() {
 
   const stampMs = config?.overlayMainVerdictStampMs ?? 5000;
   const { visible: stampVisible, stampKey: verdictStampKey } = useOverlayVerdictStamp(auction, stampMs);
-  const showVerdictStamp = stampVisible && (isSold || isUnsold);
+  const showVerdict = isSold || isUnsold;
+  const showVerdictStamp = stampVisible && showVerdict;
+  const ribbonCelebrate = stampVisible && showVerdict && config?.overlayMainRibbonSoldPulse !== false;
   const lowerThird = isLowerThirdLayout(layout);
   const showIdleLogo = status === 'IDLE' && config?.overlayShowIdleMainLogo !== false;
 
@@ -115,6 +117,7 @@ export default function OverlayMainPage() {
       isSold={isSold}
       isUnsold={isUnsold}
       showVerdict={showVerdict}
+      ribbonCelebrate={ribbonCelebrate}
       increment={increment}
       sessionId={auction?.sessionId}
     />
