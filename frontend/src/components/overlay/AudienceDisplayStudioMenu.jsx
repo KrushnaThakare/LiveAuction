@@ -9,6 +9,7 @@ export default function AudienceDisplayStudioMenu({
   teamIndex = 0,
   onPrevTeam,
   onNextTeam,
+  scalePercent = 100,
 }) {
   const [open, setOpen] = useState(false);
   const squadMode = mode === 'squadBoard';
@@ -34,6 +35,14 @@ export default function AudienceDisplayStudioMenu({
       {open && (
         <div className={styles.panel} role="menu">
           <p className={styles.panelTitle}>Studio</p>
+          <p className={styles.panelHint}>
+            Keys: <kbd>1</kbd> audience · <kbd>2</kbd> squad board · <kbd>3</kbd> logo
+            {scalePercent !== 100 ? ` · scale ${scalePercent}%` : ''}
+          </p>
+          <p className={styles.panelHint}>
+            This window only: <kbd>Alt</kbd>+<kbd>+</kbd> / <kbd>Alt</kbd>+<kbd>−</kbd> zoom · <kbd>Alt</kbd>+<kbd>0</kbd> reset
+            (browser Ctrl/Cmd zoom affects every tab on this site.)
+          </p>
           {mode === 'audience' && (
             <>
               <button type="button" className={styles.actionBtn} onClick={() => pickMode('squadBoard')}>

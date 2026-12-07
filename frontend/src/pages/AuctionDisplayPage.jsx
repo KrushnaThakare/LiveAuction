@@ -30,6 +30,7 @@ import TeamMaxBidStrip from '../components/overlay/TeamMaxBidStrip';
 import AudienceDisplayStudioMenu from '../components/overlay/AudienceDisplayStudioMenu';
 import AudienceSquadBoardLayer from '../components/overlay/AudienceSquadBoardLayer';
 import TournamentLogoFlashLayer from '../components/overlay/TournamentLogoFlashLayer';
+import { useAudienceDisplayShortcuts } from '../hooks/useAudienceDisplayShortcuts';
 
 const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const FALLBACK_DETAIL_SLOT = { label: 'Detail', value: '—' };
@@ -95,6 +96,17 @@ export default function AuctionDisplayPage() {
   const auction = data?.auction;
   const player = auction?.currentPlayer;
   const teams = data?.teams || [];
+  const { scalePercent } = useAudienceDisplayShortcuts({ onModeChange: setAudienceMode });
+
+  const scaleFactor = Math.max(0.75, Math.min(1.5, scalePercent / 100));
+  const scaleInnerStyle = scaleFactor === 1
+    ? undefined
+    : {
+      transform: `scale(${scaleFactor})`,
+      transformOrigin: 'top center',
+      width: `${(100 / scaleFactor).toFixed(4)}%`,
+      minHeight: `${(100 / scaleFactor).toFixed(4)}vh`,
+    };
 
   useEffect(() => {
     if (audienceMode !== 'squadBoard' || teams.length < 2) return undefined;
@@ -234,9 +246,12 @@ export default function AuctionDisplayPage() {
         onModeChange={setAudienceMode}
         teamCount={teams.length}
         teamIndex={squadTeamIndex}
+        scalePercent={scalePercent}
         onPrevTeam={() => setSquadTeamIndex((i) => (teams.length ? (i - 1 + teams.length) % teams.length : 0))}
         onNextTeam={() => setSquadTeamIndex((i) => (teams.length ? (i + 1) % teams.length : 0))}
       />
+      <div className={styles.scaleViewport}>
+      <div className={styles.scaleInner} style={scaleInnerStyle}>
       {!data && transport === 'connecting' && (
         <div className={styles.bootState}>
           <div className={styles.bootPulse} />
@@ -448,6 +463,8 @@ export default function AuctionDisplayPage() {
       {audienceMode === 'tournamentLogo' && (
         <TournamentLogoFlashLayer config={config} title={title} variant="audience" />
       )}
+      </div>
+      </div>
     </main>
   );
 }
