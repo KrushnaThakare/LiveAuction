@@ -22,8 +22,13 @@ function isTypingTarget(target) {
   return Boolean(target.isContentEditable);
 }
 
+/** Mac: Option (⌥) sets altKey; Ctrl also works. Avoid Cmd+/− (browser zoom). */
+function scaleModifier(event) {
+  return event.altKey || event.ctrlKey;
+}
+
 /**
- * Per-window audience display: mode keys 1–3 and Alt +/- scale (not shared browser zoom).
+ * Per-window audience display: mode keys 1–3 and Option/Ctrl +/- scale (not shared browser zoom).
  */
 export function useAudienceDisplayShortcuts({ onModeChange }) {
   const [scalePercent, setScalePercent] = useState(readStoredScale);
@@ -50,7 +55,7 @@ export function useAudienceDisplayShortcuts({ onModeChange }) {
         return;
       }
 
-      if (event.altKey && (key === '+' || key === '=')) {
+      if (scaleModifier(event) && !event.metaKey && (key === '+' || key === '=')) {
         event.preventDefault();
         setScalePercent((prev) => {
           const next = Math.min(MAX_SCALE, prev + STEP);
@@ -63,7 +68,7 @@ export function useAudienceDisplayShortcuts({ onModeChange }) {
         });
         return;
       }
-      if (event.altKey && (key === '-' || key === '_')) {
+      if (scaleModifier(event) && !event.metaKey && (key === '-' || key === '_')) {
         event.preventDefault();
         setScalePercent((prev) => {
           const next = Math.max(MIN_SCALE, prev - STEP);
@@ -76,7 +81,7 @@ export function useAudienceDisplayShortcuts({ onModeChange }) {
         });
         return;
       }
-      if (event.altKey && key === '0') {
+      if (scaleModifier(event) && !event.metaKey && key === '0') {
         event.preventDefault();
         setScalePercent(100);
         try {
@@ -84,6 +89,29 @@ export function useAudienceDisplayShortcuts({ onModeChange }) {
         } catch {
           /* ignore */
         }
+        return;
+      }
+
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && key === ']') {
+        event.preventDefault();
+        setScalePercent((prev) => {
+          const next = Math.min(MAX_SCALE, prev + STEP);
+          try {
+            sessionStorage.setItem(SCALE_KEY, String(next));
+          } catch { /* ignore */ }
+          return next;
+        });
+        return;
+      }
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && key === '[') {
+        event.preventDefault();
+        setScalePercent((prev) => {
+          const next = Math.max(MIN_SCALE, prev - STEP);
+          try {
+            sessionStorage.setItem(SCALE_KEY, String(next));
+          } catch { /* ignore */ }
+          return next;
+        });
       }
     };
 

@@ -40,8 +40,11 @@ export default function AudienceDisplayStudioMenu({
             {scalePercent !== 100 ? ` · scale ${scalePercent}%` : ''}
           </p>
           <p className={styles.panelHint}>
-            This window only: <kbd>Alt</kbd>+<kbd>+</kbd> / <kbd>Alt</kbd>+<kbd>−</kbd> zoom · <kbd>Alt</kbd>+<kbd>0</kbd> reset
-            (browser Ctrl/Cmd zoom affects every tab on this site.)
+            This window zoom: <kbd>⌥ Option</kbd> or <kbd>Ctrl</kbd> + <kbd>+</kbd>/<kbd>−</kbd>, or <kbd>[</kbd> / <kbd>]</kbd>
+            · reset <kbd>⌥</kbd>+<kbd>0</kbd> or <kbd>Ctrl</kbd>+<kbd>0</kbd>
+          </p>
+          <p className={styles.panelHint}>
+            Do not use <kbd>⌘ Cmd</kbd>+zoom — it changes every tab on ktauction.in (browser behaviour).
           </p>
           {mode === 'audience' && (
             <>
