@@ -97,6 +97,12 @@ public class BroadcastController {
         if (d.getOverlayCountdownSeconds() != null) {
             t.setOverlayCountdownSeconds(countdownSecondsOrDefault(d.getOverlayCountdownSeconds()));
         }
+        if (d.getOverlayMainVerdictStampMs() != null) {
+            t.setOverlayMainVerdictStampMs(Math.max(2000, Math.min(15000, d.getOverlayMainVerdictStampMs())));
+        }
+        if (d.getOverlayMainRibbonSoldPulse() != null) t.setOverlayMainRibbonSoldPulse(d.getOverlayMainRibbonSoldPulse());
+        if (d.getOverlayMainRibbonSoldLabel() != null) t.setOverlayMainRibbonSoldLabel(d.getOverlayMainRibbonSoldLabel());
+        if (d.getOverlayShowIdleMainLogo() != null) t.setOverlayShowIdleMainLogo(d.getOverlayShowIdleMainLogo());
         tournamentService.saveTournament(t);
         if (wasEnabled && Boolean.FALSE.equals(t.getOverlayEnabled())) {
             overlayPushService.pushBroadcastDisabled(tournamentId);
@@ -186,6 +192,10 @@ public class BroadcastController {
                 .overlayMainDetailFields(OverlayDetailFieldsUtil.parse(t.getOverlayMainDetailFields()))
                 .overlayShowRecordBreak(t.getOverlayShowRecordBreak())
                 .overlayCountdownSeconds(countdownSecondsOrDefault(t.getOverlayCountdownSeconds()))
+                .overlayMainVerdictStampMs(t.getOverlayMainVerdictStampMs() != null ? t.getOverlayMainVerdictStampMs() : 5000)
+                .overlayMainRibbonSoldPulse(t.getOverlayMainRibbonSoldPulse() != null ? t.getOverlayMainRibbonSoldPulse() : true)
+                .overlayMainRibbonSoldLabel(t.getOverlayMainRibbonSoldLabel() != null ? t.getOverlayMainRibbonSoldLabel() : true)
+                .overlayShowIdleMainLogo(t.getOverlayShowIdleMainLogo() != null ? t.getOverlayShowIdleMainLogo() : true)
                 .build();
     }
 

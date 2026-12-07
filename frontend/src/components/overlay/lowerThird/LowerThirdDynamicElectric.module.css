@@ -168,6 +168,15 @@
   text-transform: uppercase;
 }
 
+.soldCelebrate {
+  animation: ltSoldPulseRoot 0.55s ease-in-out 5;
+}
+
+@keyframes ltSoldPulseRoot {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.2); box-shadow: 0 0 40px rgba(255, 215, 0, 0.35); }
+}
+
 .sold .bidBlock {
   animation: ltCyanBurst 0.75s ease;
 }

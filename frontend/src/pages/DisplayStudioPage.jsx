@@ -205,6 +205,46 @@ export default function DisplayStudioPage() {
           checked={settings.overlayShowTeamMaxBid !== false}
           onChange={(e) => setSettings((s) => ({ ...s, overlayShowTeamMaxBid: e.target.checked }))}
         />
+        <p className="text-xs pt-2" style={{ color: 'var(--color-text-secondary)' }}>
+          On Audience Display, open the grid menu (top-right) for squad board or tournament logo flash.
+          Countdown uses the background image above and triggers from Live Auction.
+        </p>
+      </section>
+
+      <section className="card p-4 space-y-3">
+        <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: 'var(--color-text-secondary)' }}>Main overlay — sold &amp; idle</h2>
+        <label className="block text-sm">
+          SOLD stamp duration (seconds)
+          <input
+            className="input mt-1"
+            type="number"
+            min="2"
+            max="15"
+            step="0.5"
+            value={(Number(settings.overlayMainVerdictStampMs || 5000) / 1000).toString()}
+            onChange={(e) => setSettings((s) => ({
+              ...s,
+              overlayMainVerdictStampMs: Math.round(Number(e.target.value || 5) * 1000),
+            }))}
+          />
+        </label>
+        <ToggleRow
+          label="Ribbon blink on SOLD"
+          hint="Lower-third / HPL bar pulses when a player is sold"
+          checked={settings.overlayMainRibbonSoldPulse !== false}
+          onChange={(e) => setSettings((s) => ({ ...s, overlayMainRibbonSoldPulse: e.target.checked }))}
+        />
+        <ToggleRow
+          label="Show SOLD label on ribbon"
+          checked={settings.overlayMainRibbonSoldLabel !== false}
+          onChange={(e) => setSettings((s) => ({ ...s, overlayMainRibbonSoldLabel: e.target.checked }))}
+        />
+        <ToggleRow
+          label="Idle tournament logo flash (main overlay)"
+          hint="When no live lot, pulsing logo on the main OBS screen"
+          checked={settings.overlayShowIdleMainLogo !== false}
+          onChange={(e) => setSettings((s) => ({ ...s, overlayShowIdleMainLogo: e.target.checked }))}
+        />
       </section>
 
       <section className="card p-4">
@@ -213,6 +253,8 @@ export default function DisplayStudioPage() {
           <a className="btn-secondary text-xs" href={`${base}/overlay/main?tournamentId=${tid}${tokenQ}`} target="_blank" rel="noreferrer">Main overlay</a>
           <a className="btn-secondary text-xs" href={`${base}/auction-display?tournamentId=${tid}${tokenQ}`} target="_blank" rel="noreferrer">Audience display</a>
           <a className="btn-secondary text-xs" href={`${base}/overlay/team-squad-board?tournamentId=${tid}${tokenQ}`} target="_blank" rel="noreferrer">Team squad board</a>
+          <a className="btn-secondary text-xs" href={`${base}/overlay/tournament-logo?tournamentId=${tid}${tokenQ}`} target="_blank" rel="noreferrer">Tournament logo</a>
+          <a className="btn-secondary text-xs" href={`${base}/overlay/countdown?tournamentId=${tid}${tokenQ}`} target="_blank" rel="noreferrer">Countdown scene</a>
         </div>
       </section>
     </div>

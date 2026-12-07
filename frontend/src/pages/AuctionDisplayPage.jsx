@@ -29,6 +29,7 @@ import { overlayDisplayStyle } from '../utils/overlayDisplayTheme';
 import TeamMaxBidStrip from '../components/overlay/TeamMaxBidStrip';
 import AudienceDisplayStudioMenu from '../components/overlay/AudienceDisplayStudioMenu';
 import AudienceSquadBoardLayer from '../components/overlay/AudienceSquadBoardLayer';
+import TournamentLogoFlashLayer from '../components/overlay/TournamentLogoFlashLayer';
 
 const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const FALLBACK_DETAIL_SLOT = { label: 'Detail', value: '—' };
@@ -240,7 +241,7 @@ export default function AuctionDisplayPage() {
           <div>Connecting Audience Display…</div>
         </div>
       )}
-      <div className={`${styles.shell} ${showCinematicLayer ? styles.shellDuringCinematic : ''} ${audienceMode === 'squadBoard' ? styles.shellHidden : ''}`}>
+      <div className={`${styles.shell} ${showCinematicLayer ? styles.shellDuringCinematic : ''} ${audienceMode === 'squadBoard' || audienceMode === 'tournamentLogo' ? styles.shellHidden : ''}`}>
         <header className={styles.topBar}>
           <div className="flex items-center gap-3 min-w-0">
             {logoSrc ? (
@@ -415,6 +416,7 @@ export default function AuctionDisplayPage() {
           tournamentName={config?.auctionDisplayName || config?.tournamentName || title}
           logoUrl={config?.logoUrl}
           countdownSeconds={countdownActive.seconds}
+          backgroundStyle={screenStyle}
           onComplete={handleCountdownComplete}
         />
       )}
@@ -439,6 +441,10 @@ export default function AuctionDisplayPage() {
           teamIndex={squadTeamIndex}
           setTeamIndex={setSquadTeamIndex}
         />
+      )}
+
+      {audienceMode === 'tournamentLogo' && (
+        <TournamentLogoFlashLayer config={config} title={title} />
       )}
     </main>
   );

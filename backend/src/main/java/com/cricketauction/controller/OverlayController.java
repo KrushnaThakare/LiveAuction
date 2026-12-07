@@ -115,6 +115,10 @@ public class OverlayController {
                 .overlayMainDetailFields(OverlayDetailFieldsUtil.parse(t.getOverlayMainDetailFields()))
                 .overlayShowRecordBreak(t.getOverlayShowRecordBreak())
                 .overlayCountdownSeconds(countdownSecondsOrDefault(t.getOverlayCountdownSeconds()))
+                .overlayMainVerdictStampMs(t.getOverlayMainVerdictStampMs() != null ? t.getOverlayMainVerdictStampMs() : 5000)
+                .overlayMainRibbonSoldPulse(t.getOverlayMainRibbonSoldPulse() != null ? t.getOverlayMainRibbonSoldPulse() : true)
+                .overlayMainRibbonSoldLabel(t.getOverlayMainRibbonSoldLabel() != null ? t.getOverlayMainRibbonSoldLabel() : true)
+                .overlayShowIdleMainLogo(t.getOverlayShowIdleMainLogo() != null ? t.getOverlayShowIdleMainLogo() : true)
                 .build();
     }
 

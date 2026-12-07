@@ -158,7 +158,11 @@ public class SchemaFixRunner implements ApplicationRunner {
             "overlay_main_detail_fields TEXT",
             "highest_sold_bid DOUBLE DEFAULT 0",
             "overlay_show_record_break BOOLEAN DEFAULT TRUE",
-            "overlay_countdown_seconds INT DEFAULT 5"
+            "overlay_countdown_seconds INT DEFAULT 5",
+            "overlay_main_verdict_stamp_ms INT DEFAULT 5000",
+            "overlay_main_ribbon_sold_pulse BOOLEAN DEFAULT TRUE",
+            "overlay_main_ribbon_sold_label BOOLEAN DEFAULT TRUE",
+            "overlay_show_idle_main_logo BOOLEAN DEFAULT TRUE"
         });
     }
 

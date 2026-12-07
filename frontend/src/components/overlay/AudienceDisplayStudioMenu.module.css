@@ -103,3 +103,13 @@
   min-width: 4.5rem;
   text-align: center;
 }
+
+.panelHint {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
