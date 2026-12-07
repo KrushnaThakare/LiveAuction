@@ -24,6 +24,7 @@ export default function OverlayMainLowerThird({
   isSold,
   isUnsold,
   showVerdict,
+  ribbonCelebrate = false,
   increment,
   sessionId,
 }) {
@@ -37,6 +38,7 @@ export default function OverlayMainLowerThird({
         bidPopToken={bidPopToken}
         isSold={isSold}
         isUnsold={isUnsold}
+        ribbonCelebrate={ribbonCelebrate}
         sessionId={sessionId}
       />
     );
@@ -51,6 +53,7 @@ export default function OverlayMainLowerThird({
         bidPopToken={bidPopToken}
         isSold={isSold}
         isUnsold={isUnsold}
+        ribbonCelebrate={ribbonCelebrate}
         sessionId={sessionId}
       />
     );
@@ -65,6 +68,7 @@ export default function OverlayMainLowerThird({
         bidPopToken={bidPopToken}
         isSold={isSold}
         isUnsold={isUnsold}
+        ribbonCelebrate={ribbonCelebrate}
         sessionId={sessionId}
       />
     );
@@ -83,6 +87,7 @@ export default function OverlayMainLowerThird({
       isSold={isSold}
       isUnsold={isUnsold}
       showVerdict={showVerdict}
+      ribbonCelebrate={ribbonCelebrate}
       increment={increment}
       variant={variant}
     />

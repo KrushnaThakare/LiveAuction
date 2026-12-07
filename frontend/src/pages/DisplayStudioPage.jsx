@@ -126,6 +126,31 @@ export default function DisplayStudioPage() {
             <button type="button" className="btn-secondary text-xs" onClick={() => audienceBgInputRef.current?.click()}>Upload background</button>
           </div>
         </div>
+        <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <p className="sm:col-span-2 text-xs font-semibold">Audience display — font colours (readable on your background)</p>
+          {[
+            ['overlayAudienceTextColor', 'Primary text', '#ffffff'],
+            ['overlayAudienceAccentColor', 'Titles & highlights', '#ffc72c'],
+            ['overlayAudienceBidColor', 'Bid amount', '#00d26a'],
+            ['overlayAudienceMutedColor', 'Labels & kickers', '#9ca3af'],
+          ].map(([key, label, fallback]) => (
+            <label key={key} className="text-sm flex items-center gap-2">
+              <span className="min-w-[8rem] text-xs font-medium">{label}</span>
+              <input
+                type="color"
+                className="h-9 w-12 rounded cursor-pointer"
+                value={(settings[key] && /^#[0-9A-Fa-f]{6}$/.test(settings[key])) ? settings[key] : fallback}
+                onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))}
+              />
+              <input
+                className="input flex-1 font-mono text-xs"
+                placeholder={fallback}
+                value={settings[key] || ''}
+                onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))}
+              />
+            </label>
+          ))}
+        </div>
       </section>
 
       <PlayerIntroStudioSection

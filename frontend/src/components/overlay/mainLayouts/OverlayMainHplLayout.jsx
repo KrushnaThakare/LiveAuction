@@ -20,13 +20,13 @@ export default function OverlayMainHplLayout({
   squadPickLabel,
   isSold,
   isUnsold,
-  showVerdict,
+  ribbonCelebrate = false,
   increment,
   variant = 'hpl',
 }) {
   const fields = parseMainOverlayFields(config?.overlayMainShowFields);
-  const ribbonPulse = config?.overlayMainRibbonSoldPulse !== false;
   const showSoldRibbon = config?.overlayMainRibbonSoldLabel !== false;
+  const teamName = auction?.highestBidderTeamName || team?.name;
   const imgUrl = player ? driveImg(player.imageUrl) || resolveUrl(player.imageUrl) : null;
   const status = auction?.status || 'IDLE';
   const detailFields = fields.detailSlots === false ? [] : config?.overlayMainDetailFields;
@@ -42,7 +42,7 @@ export default function OverlayMainHplLayout({
           styles.hplDock,
           variant === 'ipl' ? styles.iplDock : '',
           isSold ? styles.hplSold : '',
-          isSold && ribbonPulse ? styles.hplSoldCelebrate : '',
+          ribbonCelebrate ? styles.hplSoldCelebrate : '',
           isUnsold ? styles.hplUnsold : '',
         ].filter(Boolean).join(' ')}
       >
@@ -89,13 +89,13 @@ export default function OverlayMainHplLayout({
             <>
               <span className={styles.hplBidKicker}>Sold for</span>
               <strong className={styles.hplSoldAmount}>{money(auction?.currentBid)}</strong>
-              {fields.teamBlock && (
-                <span className={styles.hplTeamLine}>
-                  {auction?.highestBidderTeamName || team?.name}
-                  {squadPickLabel ? ` · ${squadPickLabel}` : ''}
-                </span>
-              )}
             </>
+          )}
+          {isSold && fields.teamBlock && teamName && (
+            <span className={styles.hplTeamLine}>
+              {teamName}
+              {squadPickLabel ? ` · ${squadPickLabel}` : ''}
+            </span>
           )}
           {isUnsold && (
             <>
