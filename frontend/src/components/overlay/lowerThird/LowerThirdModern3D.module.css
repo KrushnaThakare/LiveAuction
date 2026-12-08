@@ -9,7 +9,7 @@
   grid-template-columns: auto minmax(180px, 1.4fr) minmax(100px, 0.7fr) minmax(140px, 0.95fr) minmax(200px, 1.1fr);
   align-items: stretch;
   gap: 0;
-  min-height: clamp(100px, 13vh, 132px);
+  min-height: clamp(108px, 14vh, 148px);
   animation: ltSlideIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
   filter: drop-shadow(0 22px 48px rgba(0, 0, 0, 0.65));
 }
@@ -181,16 +181,17 @@
 }
 
 .teamLogo {
-  width: clamp(40px, 4vw, 52px);
-  height: clamp(40px, 4vw, 52px);
-  border-radius: 8px;
+  width: clamp(80px, 8.5vw, 108px);
+  height: clamp(80px, 8.5vw, 108px);
+  border-radius: 10px;
   object-fit: contain;
   background: rgba(255, 255, 255, 0.5);
 }
 
 .teamLogoFb {
-  width: clamp(40px, 4vw, 52px);
-  height: clamp(40px, 4vw, 52px);
+  width: clamp(80px, 8.5vw, 108px);
+  height: clamp(80px, 8.5vw, 108px);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   border-radius: 8px;
   display: grid;
   place-items: center;
