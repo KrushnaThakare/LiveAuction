@@ -419,7 +419,7 @@
 
 .teamName {
   margin-top: 6px;
-  font-size: clamp(30px, 3vw, 56px);
+  font-size: clamp(36px, 3.6vw, 64px);
   line-height: 0.95;
   font-weight: 1000;
   text-transform: uppercase;

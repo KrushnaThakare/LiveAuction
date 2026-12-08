@@ -66,9 +66,6 @@ export default function OverlayMainHplLayout({
         </div>
         <div className={styles.hplCenterBlock}>
           <h1 className={styles.hplPlayerName}>{player?.name || 'Waiting for player'}</h1>
-          {isSold && showSoldRibbon && (
-            <span className={styles.hplSoldRibbon}>SOLD</span>
-          )}
           <div className={styles.hplTags}>
             {fields.role && player?.role && (
               <span className={styles.hplTag}>{getRoleShortLabel(player.role, config?.playerRoles)}</span>
@@ -85,6 +82,9 @@ export default function OverlayMainHplLayout({
           </div>
         </div>
         <div className={styles.hplBidBlock}>
+          {isSold && showSoldRibbon && (
+            <span className={styles.hplSoldStamp}>SOLD</span>
+          )}
           {isSold && fields.currentBid !== false && (
             <>
               <span className={styles.hplBidKicker}>Sold for</span>
