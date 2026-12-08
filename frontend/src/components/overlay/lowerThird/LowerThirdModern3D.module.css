@@ -208,11 +208,11 @@
 }
 
 .teamName {
-  font-size: clamp(11px, 1vw, 15px);
+  font-size: clamp(16px, 1.55vw, 26px);
   font-weight: 1000;
   text-transform: uppercase;
   color: #0a1628;
-  line-height: 1.15;
+  line-height: 1.12;
 }
 
 .soldCelebrate {
@@ -242,8 +242,24 @@
   color: #fca5a5;
 }
 
-.soldStamp {
-  font-size: clamp(14px, 1.2vw, 18px);
+.verdictWord {
+  display: block;
+  font-size: clamp(1.45rem, 2.6vw, 2.35rem);
+  font-weight: 1000;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: #7f1d1d;
+}
+
+.verdictSold {
+  color: #047857;
+  text-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+}
+
+.bidAmountSecondary {
+  margin-top: 4px;
+  font-size: clamp(14px, 1.25vw, 20px) !important;
   font-weight: 1000;
   color: #0a1628;
+  opacity: 0.92;
 }

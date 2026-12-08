@@ -11,6 +11,7 @@ import { playerIdLabel } from '../utils/playerSearch';
 import { hasPlayerStats, statValue } from '../utils/playerStats';
 import { AUDIENCE_DETAIL_SLOTS, buildDetailSlotDefs, resolvePlayerDetailSlots } from '../utils/playerDisplayExtras';
 import { getAuctionDisplayName, getRoleShortLabel, formatSquadPickLabel } from '../utils/formatters';
+import { splitNameForPlate } from '../utils/playerNamePlate';
 import OverlayFullscreenButton from '../components/common/OverlayFullscreenButton';
 import GavelOverlay from '../components/common/GavelOverlay';
 import CinematicPlayerIntro from '../components/overlay/CinematicPlayerIntro';
@@ -234,6 +235,7 @@ export default function AuctionDisplayPage() {
   const screenStyle = audienceDisplayStyle(config, { includeBackground: true });
   const countdownBackgroundStyle = overlayDisplayStyle(config, { includeBackground: true });
   const logoSrc = config?.logoUrl ? resolveUrl(config.logoUrl) : null;
+  const namePlate = splitNameForPlate(player?.name);
 
   return (
     <main
@@ -276,9 +278,16 @@ export default function AuctionDisplayPage() {
 
         <section className={styles.mainGrid}>
           <aside className={styles.detailsPanel}>
-            <div className={`${styles.glass} ${styles.playerNameCard}`}>
-              <div className={styles.label}>{player?.id ? playerIdLabel(player) : 'Player On Auction'}</div>
-              <h1 className={styles.playerName}>{player?.name || 'Waiting for Player'}</h1>
+            <div className={styles.playerNameCard}>
+              <div className={styles.playerNameCardStripe} aria-hidden />
+              <div className={styles.playerNameCardSlash} aria-hidden />
+              <div className={styles.playerNameCardLabel}>{player?.id ? playerIdLabel(player) : 'Player On Auction'}</div>
+              <h1 className={styles.playerName}>
+                <span className={styles.playerNameLead}>{namePlate.lead}</span>
+                {namePlate.tail ? (
+                  <span className={styles.playerNameTail}>{namePlate.tail}</span>
+                ) : null}
+              </h1>
             </div>
             <div className={styles.detailGrid}>
               <div className={`${styles.glass} ${styles.detailCard}`}>

@@ -115,6 +115,12 @@ public class BroadcastController {
         if (d.getOverlayAudienceMutedColor() != null) {
             t.setOverlayAudienceMutedColor(d.getOverlayAudienceMutedColor().isBlank() ? null : d.getOverlayAudienceMutedColor().trim());
         }
+        if (d.getOverlayAudienceNameBlockBg() != null) {
+            t.setOverlayAudienceNameBlockBg(d.getOverlayAudienceNameBlockBg().isBlank() ? null : d.getOverlayAudienceNameBlockBg().trim());
+        }
+        if (d.getOverlayAudienceNameBlockAccent() != null) {
+            t.setOverlayAudienceNameBlockAccent(d.getOverlayAudienceNameBlockAccent().isBlank() ? null : d.getOverlayAudienceNameBlockAccent().trim());
+        }
         tournamentService.saveTournament(t);
         if (wasEnabled && Boolean.FALSE.equals(t.getOverlayEnabled())) {
             overlayPushService.pushBroadcastDisabled(tournamentId);
@@ -212,6 +218,8 @@ public class BroadcastController {
                 .overlayAudienceAccentColor(t.getOverlayAudienceAccentColor())
                 .overlayAudienceBidColor(t.getOverlayAudienceBidColor())
                 .overlayAudienceMutedColor(t.getOverlayAudienceMutedColor())
+                .overlayAudienceNameBlockBg(t.getOverlayAudienceNameBlockBg())
+                .overlayAudienceNameBlockAccent(t.getOverlayAudienceNameBlockAccent())
                 .build();
     }
 

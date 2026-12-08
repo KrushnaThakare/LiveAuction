@@ -169,10 +169,10 @@
 }
 
 .teamName {
-  font-size: clamp(11px, 0.95vw, 14px);
+  font-size: clamp(16px, 1.5vw, 24px);
   font-weight: 1000;
   text-transform: uppercase;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .soldCelebrate {

@@ -184,7 +184,6 @@
   min-width: 0;
 }
 
-.playerNameCard,
 .detailCard,
 .bidCard,
 .teamCard {
@@ -192,14 +191,82 @@
   padding: clamp(18px, 2vw, 28px);
 }
 
+.playerNameCard {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(120px, 14vh, 180px);
+  padding: clamp(18px, 2vw, 28px) clamp(22px, 2.2vw, 32px);
+  padding-right: clamp(32px, 3.2vw, 48px);
+  border-radius: 6px 22px 22px 6px;
+  background: linear-gradient(
+    128deg,
+    color-mix(in srgb, var(--audience-name-block-bg, #0a1f47) 88%, #000) 0%,
+    var(--audience-name-block-bg, #0a1f47) 42%,
+    color-mix(in srgb, var(--audience-name-block-bg, #0a1f47) 75%, #020617) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  clip-path: polygon(0 0, calc(100% - clamp(22px, 2.4vw, 34px)) 0, 100% 100%, 0 100%);
+}
+
+.playerNameCardStripe {
+  position: absolute;
+  right: clamp(14px, 1.6vw, 22px);
+  top: 10%;
+  bottom: 10%;
+  width: clamp(4px, 0.45vw, 6px);
+  background: var(--audience-name-block-accent, var(--audience-accent, #ff8c1a));
+  transform: skewX(-14deg);
+  border-radius: 2px;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--audience-name-block-accent, #ff8c1a) 55%, transparent);
+}
+
+.playerNameCardSlash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background: repeating-linear-gradient(
+    -28deg,
+    transparent,
+    transparent 10px,
+    rgba(255, 255, 255, 0.12) 10px,
+    rgba(255, 255, 255, 0.12) 12px
+  );
+  clip-path: polygon(55% 0, 100% 0, 100% 100%, 38% 100%);
+}
+
+.playerNameCardLabel {
+  position: relative;
+  font-size: clamp(13px, 0.9vw, 17px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--audience-muted, rgba(255, 255, 255, 0.62));
+}
+
 .playerName {
+  position: relative;
   margin: 8px 0 0;
   font-size: clamp(44px, 4.6vw, 84px);
   line-height: 0.92;
   font-weight: 1000;
   text-transform: uppercase;
   overflow-wrap: anywhere;
-  text-shadow: 0 12px 36px rgba(0,0,0,0.48);
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  color: var(--audience-text, #ffffff);
+}
+
+.playerNameLead {
+  display: inline;
+}
+
+.playerNameTail {
+  display: inline;
+  margin-left: 0.12em;
+  color: var(--audience-name-block-accent, var(--audience-accent, #ff8c1a));
 }
 
 .detailGrid {
@@ -352,7 +419,7 @@
 
 .teamName {
   margin-top: 6px;
-  font-size: clamp(30px, 3vw, 56px);
+  font-size: clamp(36px, 3.6vw, 64px);
   line-height: 0.95;
   font-weight: 1000;
   text-transform: uppercase;

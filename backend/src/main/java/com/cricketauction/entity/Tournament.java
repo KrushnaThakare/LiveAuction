@@ -246,6 +246,12 @@ public class Tournament {
     @Column(name = "overlay_audience_muted_color", length = 48)
     private String overlayAudienceMutedColor;
 
+    @Column(name = "overlay_audience_name_block_bg", length = 48)
+    private String overlayAudienceNameBlockBg;
+
+    @Column(name = "overlay_audience_name_block_accent", length = 32)
+    private String overlayAudienceNameBlockAccent;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

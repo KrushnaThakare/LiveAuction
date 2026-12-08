@@ -123,6 +123,8 @@ public class OverlayController {
                 .overlayAudienceAccentColor(t.getOverlayAudienceAccentColor())
                 .overlayAudienceBidColor(t.getOverlayAudienceBidColor())
                 .overlayAudienceMutedColor(t.getOverlayAudienceMutedColor())
+                .overlayAudienceNameBlockBg(t.getOverlayAudienceNameBlockBg())
+                .overlayAudienceNameBlockAccent(t.getOverlayAudienceNameBlockAccent())
                 .build();
     }
 

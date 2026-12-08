@@ -61,7 +61,16 @@ export default function LowerThirdCleanPremium({
         <div className={s.bidBlock}>
           <span className={s.kicker}>{isSold ? 'Sold for' : 'Current bid'}</span>
           {isUnsold ? (
-            <strong className={s.bidAmount}>UNSOLD</strong>
+            <strong className={s.verdictWord}>UNSOLD</strong>
+          ) : isSold ? (
+            <>
+              <strong className={`${s.verdictWord} ${s.verdictSold}`}>SOLD</strong>
+              <BidAmountDisplay
+                className={s.bidAmountSecondary}
+                amount={auction?.currentBid}
+                formatAmount={moneyInr}
+              />
+            </>
           ) : (
             <BidAmountDisplay
               className={s.bidAmount}

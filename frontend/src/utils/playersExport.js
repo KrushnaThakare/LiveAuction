@@ -62,7 +62,8 @@ export function exportPlayersList(players, tournamentName = '', tournamentLogoUr
              display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 900; }
     .photo img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
     .info { padding: 10px 12px; }
-    .player-name { font-weight: 700; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-name { font-weight: 800; font-size: 1rem; line-height: 1.2;
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .player-id { font-size: 0.65rem; font-weight: 900; color: #f59e0b; margin-bottom: 3px; text-transform: uppercase; }
     .role-badge { display: inline-block; font-size: 0.65rem; font-weight: 700;
                   padding: 2px 8px; border-radius: 999px; margin: 4px 0; }

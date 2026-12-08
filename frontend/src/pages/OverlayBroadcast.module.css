@@ -1517,10 +1517,13 @@
 
 .hplTeamLine {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: clamp(1.05rem, 1.55vw, 1.65rem);
+  font-weight: 900;
+  line-height: 1.1;
   color: #93c5fd;
-  margin-top: 4px;
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .hplIncrement {
@@ -1604,6 +1607,16 @@
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #fca5a5;
+}
+
+.hplSoldStamp {
+  display: block;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-weight: 1000;
+  letter-spacing: 0.14em;
+  color: #34d399;
+  text-shadow: 0 0 24px rgba(16, 185, 129, 0.45);
+  margin-bottom: 4px;
 }
 
 .amountCardSold .bidAmount {
