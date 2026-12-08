@@ -133,6 +133,8 @@ export default function DisplayStudioPage() {
             ['overlayAudienceAccentColor', 'Titles & highlights', '#ffc72c'],
             ['overlayAudienceBidColor', 'Bid amount', '#00d26a'],
             ['overlayAudienceMutedColor', 'Labels & kickers', '#9ca3af'],
+            ['overlayAudienceNameBlockBg', 'Player name block background', '#0a1f47'],
+            ['overlayAudienceNameBlockAccent', 'Player name accent (last word)', '#ff8c1a'],
           ].map(([key, label, fallback]) => (
             <label key={key} className="text-sm flex items-center gap-2">
               <span className="min-w-[8rem] text-xs font-medium">{label}</span>

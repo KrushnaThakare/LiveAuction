@@ -62,12 +62,13 @@ export function exportTeamRosters(teams, tournamentName = '', tournamentLogoUrl 
     .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .player-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px;
                   border-radius: 12px; background: rgba(255,255,255,0.04);
-                  border: 1px solid rgba(255,255,255,0.08); }
+                  border: 1px solid rgba(255,255,255,0.08);
+                  page-break-inside: avoid; break-inside: avoid; }
     .player-avatar { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
                      display: flex; align-items: center; justify-content: center;
                      font-weight: 900; font-size: 1rem; overflow: hidden; }
     .player-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
-    .player-name { font-weight: 700; font-size: 0.9rem; }
+    .player-name { font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
     .player-meta { font-size: 0.72rem; opacity: 0.55; margin-top: 2px; }
     .player-bid { font-weight: 800; font-size: 0.9rem; margin-left: auto; }
     .footer { margin-top: 40px; text-align: center; font-size: 0.7rem; opacity: 0.35; }
@@ -212,10 +213,12 @@ export function exportTeamSquadBoard(teams, tournamentName = '', maxSquadSize = 
     .fraction { font-size: 0.85rem; font-weight: 900; margin-bottom: 14px; }
     .grid { display: grid; gap: 10px; }
     .card { border-radius: 14px; padding: 8px; background: rgba(0,0,0,0.32);
-            border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 6px; }
+            border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 6px;
+            page-break-inside: avoid; break-inside: avoid; }
     .photo { width: 100%; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.08); }
     .photo img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
-    .name { font-size: 0.82rem; font-weight: 900; }
+    .name { font-size: 1.02rem; font-weight: 900; line-height: 1.15;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .role { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffc72c; }
     .price { font-size: 0.68rem; font-weight: 900; color: #00d26a; }
     .open { border: 1px dashed rgba(255,255,255,0.14); color: rgba(255,255,255,0.35); display: grid;
@@ -510,9 +513,11 @@ export function exportTeamSquadDetails(teams, tournamentName = '', registrations
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
     * { box-sizing: border-box; }
     body { font-family: 'Inter', sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    .page { width: 100%; min-height: 100vh; padding: 28px 32px 40px; page-break-after: always; }
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    .page { width: 100%; min-height: auto; padding: 20px 24px 28px; page-break-after: always;
+             page-break-inside: avoid; break-inside: avoid; }
     .page:last-child { page-break-after: auto; }
-    .header { margin-bottom: 18px; border-bottom: 3px solid #0f766e; padding-bottom: 14px; }
+    .header { margin-bottom: 14px; border-bottom: 3px solid #0f766e; padding-bottom: 12px; }
     .tournament-logo-details { width: 72px; height: 72px; object-fit: contain; border-radius: 12px;
                                background: #f1f5f9; padding: 6px; margin-bottom: 10px; }
     .unsold-title { font-size: 1.5rem; font-weight: 900; color: #b45309; margin-top: 8px; }
@@ -520,9 +525,15 @@ export function exportTeamSquadDetails(teams, tournamentName = '', registrations
     .team-name { font-size: 1.85rem; font-weight: 900; color: #0f766e; }
     .meta { margin-top: 6px; font-size: 0.85rem; color: #475569; }
     .note { margin: 0 0 16px; font-size: 0.78rem; color: #64748b; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: white; }
-    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
-    th { background: #ecfeff; color: #0f172a; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: white; table-layout: fixed; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; vertical-align: top;
+              word-wrap: break-word; overflow-wrap: anywhere; }
+    th { background: #ecfeff; color: #0f172a; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    td.col-name { font-size: 1.08rem; font-weight: 800; color: #0f172a; line-height: 1.25;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 22%; }
+    td.col-num { width: 4%; font-weight: 700; }
     tr:nth-child(even) td { background: #f8fafc; }
     .empty { text-align: center; color: #94a3b8; padding: 28px; border: 1px dashed #cbd5e1; border-radius: 12px; }
     .footer { margin-top: 22px; font-size: 0.72rem; color: #94a3b8; text-align: right; }
@@ -540,7 +551,18 @@ export function exportTeamSquadDetails(teams, tournamentName = '', registrations
   const pages = teamBlocks.map(({ team, headers: teamHeaders, rows }) => {
     const head = teamHeaders.map(h => `<th>${escHtml(h)}</th>`).join('');
     const body = rows.length
-      ? rows.map(cells => `<tr>${cells.map(cell => `<td>${escHtml(cell)}</td>`).join('')}</tr>`).join('')
+      ? rows.map(cells => {
+        const tds = cells.map((cell, colIdx) => {
+          if (colIdx === 0) return `<td class="col-num">${escHtml(cell)}</td>`;
+          if (colIdx === 1) {
+            const full = String(cell || '');
+            const label = formatDisplayName(full, 36);
+            return `<td class="col-name" title="${escHtml(full)}">${escHtml(label)}</td>`;
+          }
+          return `<td>${escHtml(cell)}</td>`;
+        }).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('')
       : `<tr><td colspan="${teamHeaders.length}" class="empty">No players in this squad yet</td></tr>`;
 
     return `

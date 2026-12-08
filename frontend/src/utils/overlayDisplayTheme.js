@@ -27,6 +27,12 @@ export function audienceDisplayStyle(config, options = {}) {
     '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', '#ffc72c'),
     '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', '#00d26a'),
     '--audience-muted': audienceColor(config, 'overlayAudienceMutedColor', 'rgba(255,255,255,0.62)'),
+    '--audience-name-block-bg': audienceColor(config, 'overlayAudienceNameBlockBg', '#0a1f47'),
+    '--audience-name-block-accent': audienceColor(
+      config,
+      'overlayAudienceNameBlockAccent',
+      audienceColor(config, 'overlayAudienceAccentColor', '#ff8c1a'),
+    ),
   };
 }
 
