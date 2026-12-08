@@ -152,14 +152,15 @@
 }
 
 .teamLogo {
-  width: 44px;
-  height: 44px;
+  width: clamp(64px, 6.8vw, 88px);
+  height: clamp(64px, 6.8vw, 88px);
   object-fit: contain;
 }
 
 .teamLogoFb {
-  width: 44px;
-  height: 44px;
+  width: clamp(64px, 6.8vw, 88px);
+  height: clamp(64px, 6.8vw, 88px);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
   display: grid;
   place-items: center;
   font-weight: 1000;
