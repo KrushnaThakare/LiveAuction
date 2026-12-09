@@ -75,6 +75,7 @@
 
 .name {
   margin: 0;
+  font-family: var(--main-font-player, inherit);
   font-size: clamp(17px, 1.7vw, 28px);
   font-weight: 1000;
   text-transform: uppercase;
@@ -107,10 +108,16 @@
 }
 
 .kicker {
+  font-family: var(--main-font-label, inherit);
   font-size: clamp(8px, 0.62vw, 10px);
   font-weight: 900;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55);
+}
+
+.amount,
+.bidAmount {
+  font-family: var(--main-font-bid, inherit);
 }
 
 .amount {
@@ -133,6 +140,29 @@
   font-size: clamp(20px, 1.9vw, 30px);
   font-weight: 1000;
   color: #fff;
+}
+
+.verdictWord {
+  display: block;
+  font-family: var(--main-font-verdict, inherit);
+  font-size: clamp(1.45rem, 2.6vw, 2.35rem);
+  font-weight: 1000;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: #fecaca;
+}
+
+.verdictSold {
+  color: #6ee7b7;
+  text-shadow: 0 0 16px rgba(52, 211, 153, 0.4);
+}
+
+.bidAmountSecondary {
+  margin-top: 4px;
+  font-size: clamp(14px, 1.2vw, 20px) !important;
+  font-weight: 1000;
+  color: #fff;
+  opacity: 0.92;
 }
 
 .teamBlock {
@@ -169,6 +199,7 @@
 }
 
 .teamName {
+  font-family: var(--main-font-team, inherit);
   font-size: clamp(16px, 1.5vw, 24px);
   font-weight: 1000;
   text-transform: uppercase;

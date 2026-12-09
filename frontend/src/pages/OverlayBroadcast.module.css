@@ -5,7 +5,7 @@
   overflow: hidden;
   color: #ffffff;
   background: transparent;
-  font-family: Inter, Rajdhani, "Arial Black", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--main-font-base, Inter, Rajdhani, "Arial Black", system-ui, sans-serif);
   pointer-events: none;
 }
 
@@ -336,6 +336,7 @@
 
 .playerName {
   margin: 6px 0 0;
+  font-family: var(--main-font-player, inherit);
   font-size: clamp(24px, 3vw, 48px);
   line-height: 0.98;
   font-weight: 1000;
@@ -529,6 +530,7 @@
 
 .verdictStampKicker,
 .verdictStampFooter {
+  font-family: var(--main-font-label, inherit);
   font-size: clamp(10px, 0.82vw, 14px);
   font-weight: 900;
   letter-spacing: 0.28em;
@@ -537,6 +539,7 @@
 }
 
 .verdictStampText {
+  font-family: var(--main-font-verdict, inherit);
   font-size: clamp(44px, 6.2vw, 96px);
   line-height: 0.92;
   font-weight: 1000;
@@ -659,6 +662,7 @@
 }
 
 .bidLabel {
+  font-family: var(--main-font-label, inherit);
   color: rgba(255,255,255,0.62);
   font-size: clamp(10px, 0.75vw, 13px);
   font-weight: 900;
@@ -669,6 +673,7 @@
   margin-top: 5px;
   min-width: 0;
   max-width: 100%;
+  font-family: var(--main-font-bid, inherit);
   color: #00d26a;
   font-size: clamp(34px, 4.25vw, 72px);
   line-height: 0.92;
@@ -760,6 +765,7 @@
 
 .teamName {
   margin-top: 2px;
+  font-family: var(--main-font-team, inherit);
   color: #ffffff;
   font-size: clamp(15px, 1.25vw, 24px);
   font-weight: 1000;
@@ -1517,6 +1523,7 @@
 
 .hplTeamLine {
   display: block;
+  font-family: var(--main-font-team, inherit);
   font-size: clamp(1.05rem, 1.55vw, 1.65rem);
   font-weight: 900;
   line-height: 1.1;
@@ -1594,6 +1601,7 @@
 
 .hplSoldAmount {
   display: block;
+  font-family: var(--main-font-bid, inherit);
   font-size: clamp(2.1rem, 4.5vw, 3.4rem);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -1603,6 +1611,7 @@
 
 .hplUnsoldStamp {
   display: block;
+  font-family: var(--main-font-verdict, inherit);
   font-size: clamp(1.6rem, 3.2vw, 2.4rem);
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -1611,6 +1620,7 @@
 
 .hplSoldStamp {
   display: block;
+  font-family: var(--main-font-verdict, inherit);
   font-size: clamp(1.6rem, 3.2vw, 2.4rem);
   font-weight: 1000;
   letter-spacing: 0.14em;

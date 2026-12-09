@@ -168,7 +168,9 @@ public class SchemaFixRunner implements ApplicationRunner {
             "overlay_audience_bid_color VARCHAR(32)",
             "overlay_audience_muted_color VARCHAR(48)",
             "overlay_audience_name_block_bg VARCHAR(48)",
-            "overlay_audience_name_block_accent VARCHAR(32)"
+            "overlay_audience_name_block_accent VARCHAR(32)",
+            "overlay_audience_font_zones TEXT",
+            "overlay_main_font_zones TEXT"
         });
     }
 
