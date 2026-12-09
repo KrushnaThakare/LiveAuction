@@ -60,4 +60,6 @@ public class BroadcastSettingsDto {
     private String overlayAudienceMutedColor;
     private String overlayAudienceNameBlockBg;
     private String overlayAudienceNameBlockAccent;
+    private String overlayAudienceFontZones;
+    private String overlayMainFontZones;
 }
