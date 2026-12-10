@@ -79,7 +79,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> sellPlayer(
             @PathVariable Long tournamentId) {
         var r = auctionService.sellPlayer(tournamentId);
-        overlayPushService.pushLightweightSnapshotWithPool(tournamentId, r);
+        overlayPushService.pushLightweightSnapshot(tournamentId, r);
         overlayPushService.pushSquadSnapshot(tournamentId);
         return ResponseEntity.ok(ApiResponse.success("Player sold", r));
     }
@@ -89,7 +89,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> markUnsold(
             @PathVariable Long tournamentId) {
         var r = auctionService.markUnsold(tournamentId);
-        overlayPushService.pushLightweightSnapshotWithPool(tournamentId, r);
+        overlayPushService.pushLightweightSnapshot(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Player marked unsold", r));
     }
 
@@ -107,7 +107,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> undoLastDecision(
             @PathVariable Long tournamentId) {
         var r = auctionService.undoLastDecision(tournamentId);
-        overlayPushService.pushLightweightSnapshotWithPool(tournamentId, r);
+        overlayPushService.pushLightweightSnapshot(tournamentId, r);
         overlayPushService.pushSquadSnapshot(tournamentId);
         return ResponseEntity.ok(ApiResponse.success("Decision reversed", r));
     }
@@ -117,7 +117,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<Integer>> reAuctionUnsold(
             @PathVariable Long tournamentId) {
         int count = auctionService.reAuctionUnsold(tournamentId);
-        overlayPushService.pushLightweightSnapshotWithPool(tournamentId, auctionService.getAuctionState(tournamentId));
+        overlayPushService.pushLightweightSnapshot(tournamentId);
         return ResponseEntity.ok(ApiResponse.success(
                 count + " unsold players reset to available", count));
     }
