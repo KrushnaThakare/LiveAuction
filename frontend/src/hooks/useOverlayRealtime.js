@@ -10,9 +10,6 @@ const POLL_MS_DISCONNECTED = 1500;
 const SUMMARY_REFRESH_MS = 12000;
 const SQUAD_REFRESH_MS = 20000;
 const WS_STALE_MS = 45000;
-/** Remote phones/OBS: poll if WebSocket is up but no overlay payload arrived recently */
-const STUDIO_CATCHUP_GRACE_MS = 3000;
-const STUDIO_CATCHUP_POLL_MS = 2000;
 
 function buildFrame(command, headers = {}, body = '') {
   const headerLines = Object.entries(headers).map(([key, value]) => `${key}:${value}`).join('\n');
@@ -94,13 +91,11 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
   const wsRef = useRef(null);
   const snapshotInFlightRef = useRef(false);
   const lastWsMessageAtRef = useRef(0);
-  const lastOverlaySnapshotAtRef = useRef(0);
   const refreshSnapshotImplRef = useRef(async () => {});
   const timersRef = useRef({
     poll: null,
     summary: null,
     squad: null,
-    studioCatchup: null,
     reconnect: null,
     staleCheck: null,
   });
@@ -127,25 +122,14 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       if (timers.squad) clearInterval(timers.squad);
       if (timers.reconnect) clearTimeout(timers.reconnect);
       if (timers.staleCheck) clearInterval(timers.staleCheck);
-      if (timers.studioCatchup) clearInterval(timers.studioCatchup);
       timersRef.current = {
         poll: null,
         summary: null,
         squad: null,
-        studioCatchup: null,
         reconnect: null,
         staleCheck: null,
       };
     };
-
-    const markOverlaySnapshotReceived = () => {
-      lastOverlaySnapshotAtRef.current = Date.now();
-    };
-
-    const overlaySnapshotFresh = () => (
-      lastOverlaySnapshotAtRef.current > 0
-      && (Date.now() - lastOverlaySnapshotAtRef.current) < WS_STALE_MS
-    );
 
     const closeWebSocket = () => {
       const socket = wsRef.current;
@@ -223,7 +207,6 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
         }
         logUpdate(source, incomingAuction);
         if (!snapshot) return current;
-        if (incomingAuction) markOverlaySnapshotReceived();
         const mergedTeams = mergeTeams(current?.teams, snapshot.teams);
         return {
           ...current,
@@ -265,20 +248,12 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
 
       timersRef.current.summary = setInterval(() => {
         if (stoppedRef.current) return;
-        if (studioOverlay) return;
-        const wsFresh = isSocketOpen() && overlaySnapshotFresh();
+        const wsFresh = isSocketOpen()
+          && lastWsMessageAtRef.current > 0
+          && (Date.now() - lastWsMessageAtRef.current) < WS_STALE_MS;
         if (wsFresh) return;
         fetchSnapshot('summary-refresh', false);
       }, SUMMARY_REFRESH_MS);
-
-      if (studioOverlay) {
-        timersRef.current.studioCatchup = setInterval(() => {
-          if (stoppedRef.current) return;
-          if (!isSocketOpen()) return;
-          if (Date.now() - lastOverlaySnapshotAtRef.current < STUDIO_CATCHUP_GRACE_MS) return;
-          fetchSnapshot('studio-catchup', false);
-        }, STUDIO_CATCHUP_POLL_MS);
-      }
 
       if (squadPolling) {
         timersRef.current.squad = setInterval(() => {
@@ -292,11 +267,8 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       timersRef.current.staleCheck = setInterval(() => {
         if (stoppedRef.current || !isSocketOpen() || !connectedRef.current) return;
         if (!lastWsMessageAtRef.current) return;
-        const stalePayload = lastOverlaySnapshotAtRef.current > 0
-          ? (Date.now() - lastOverlaySnapshotAtRef.current > WS_STALE_MS)
-          : (Date.now() - lastWsMessageAtRef.current > WS_STALE_MS);
-        if (!stalePayload) return;
-        logTransport('reconnecting', '(websocket stale — no overlay snapshot payload)');
+        if (Date.now() - lastWsMessageAtRef.current <= WS_STALE_MS) return;
+        logTransport('reconnecting', '(websocket stale — no overlay messages)');
         lastWsMessageAtRef.current = Date.now();
         closeWebSocket();
         connectWebSocket();
@@ -331,7 +303,6 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
               id: `overlay-${tournamentId}`,
               destination: `/topic/overlay/${tournamentId}/snapshot`,
             }));
-            fetchSnapshot('ws-connected-sync', false);
           }
           if (frame.command === 'MESSAGE' && frame.body) {
             try {
@@ -440,7 +411,6 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
           }
           return current;
         }
-        lastOverlaySnapshotAtRef.current = Date.now();
         return {
           ...(current || {}),
           auction: incomingAuction,
