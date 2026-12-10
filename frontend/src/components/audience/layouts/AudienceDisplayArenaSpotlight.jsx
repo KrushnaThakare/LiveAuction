@@ -1,7 +1,12 @@
+import { resolveUrl } from '../../../utils/resolveUrl';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
 import AudiencePlayerPhoto from '../AudiencePlayerPhoto';
 import { getRoleShortLabel } from '../../../utils/formatters';
-import { connectionKicker, formatAudienceMoney } from '../../../utils/audienceDisplayShared';
+import {
+  audienceDetailValue,
+  connectionKicker,
+  formatAudienceMoney,
+} from '../../../utils/audienceDisplayShared';
 import s from './AudienceDisplayArenaSpotlight.module.css';
 
 export default function AudienceDisplayArenaSpotlight({
@@ -11,21 +16,18 @@ export default function AudienceDisplayArenaSpotlight({
   connected,
   player,
   auction,
+  team,
   teams,
   config,
   bidPopToken,
   categorySlot,
+  ageSlot,
   status,
   liveText,
   money,
 }) {
-  const meta = [
-    status === 'ACTIVE' ? 'Bidding open' : status,
-    categorySlot?.value,
-    getRoleShortLabel(player?.role, config?.playerRoles),
-  ].filter(Boolean).join(' · ');
-
-  const purseTeams = (teams || []).slice(0, 8);
+  const purseTeams = (teams || []).slice(0, 10);
+  const role = getRoleShortLabel(player?.role, config?.playerRoles);
 
   return (
     <div className={s.root}>
@@ -46,7 +48,7 @@ export default function AudienceDisplayArenaSpotlight({
             {purseTeams.map((t) => (
               <div key={t.id} className={s.purseRow}>
                 <span className={s.purseTeam}>{t.name}</span>
-                <span className={s.purseAmt}>{formatAudienceMoney(t.remainingBudget, { compact: true })}</span>
+                <span className={s.purseAmt}>{formatAudienceMoney(t.remainingBudget)}</span>
               </div>
             ))}
           </div>
@@ -54,7 +56,9 @@ export default function AudienceDisplayArenaSpotlight({
       </header>
 
       <div className={s.hero}>
-        <AudiencePlayerPhoto player={player} variant="circle" sizes="large" />
+        <div className={s.spotlightBeam} aria-hidden />
+        <div className={s.spotlightRing} aria-hidden />
+        <AudiencePlayerPhoto player={player} variant="spotlight" sizes="large" />
       </div>
 
       <footer className={s.ribbon}>
@@ -64,7 +68,12 @@ export default function AudienceDisplayArenaSpotlight({
         </div>
         <div className={s.ribbonCenter}>
           <strong className={s.ribbonName}>{player?.name || 'Awaiting player'}</strong>
-          <span className={s.ribbonMeta}>{meta}</span>
+          <div className={s.detailChips}>
+            <span className={s.chip}>Role: {role}</span>
+            <span className={s.chip}>{audienceDetailValue(categorySlot, 'Category')}</span>
+            <span className={s.chip}>{audienceDetailValue(ageSlot, 'Age')}</span>
+            <span className={s.chip}>{status === 'ACTIVE' ? 'Bidding open' : status}</span>
+          </div>
         </div>
         <div className={s.ribbonBid}>
           <span className={s.ribbonBidLabel}><span className={s.liveDot} /> Current bid</span>
@@ -73,8 +82,16 @@ export default function AudienceDisplayArenaSpotlight({
             amount={auction?.currentBid}
             formatAmount={money}
             popToken={bidPopToken}
+            align="center"
           />
-          <span className={s.ribbonLead}>{auction?.highestBidderTeamName || '—'}</span>
+          <div className={s.leadTeam}>
+            {team?.logoUrl ? (
+              <img className={s.leadLogo} src={resolveUrl(team.logoUrl)} alt="" />
+            ) : (
+              <div className={s.leadLogoFb}>{(auction?.highestBidderTeamName || '?')[0]}</div>
+            )}
+            <span className={s.ribbonLead}>{auction?.highestBidderTeamName || 'Awaiting bidder'}</span>
+          </div>
         </div>
       </footer>
 

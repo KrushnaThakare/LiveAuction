@@ -1,0 +1,101 @@
+.panel {
+  margin-top: 12px;
+  padding: clamp(14px, 1.4vw, 22px);
+  border-radius: 14px;
+  text-align: center;
+  border: 2px solid transparent;
+  animation: verdictIn 0.45s ease both;
+}
+
+@keyframes verdictIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.sold {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.45));
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 32px rgba(16, 185, 129, 0.25);
+}
+
+.unsold {
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.18), rgba(69, 10, 10, 0.4));
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.stamp {
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  font-weight: 1000;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  font-family: var(--audience-font-bid, inherit);
+}
+
+.sold .stamp { color: #6ee7b7; }
+.unsold .stamp { color: #fca5a5; }
+
+.player {
+  margin-top: 8px;
+  font-size: clamp(16px, 1.4vw, 22px);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--audience-text, #fff);
+}
+
+.teamRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.logo,
+.logoFb {
+  width: clamp(72px, 8vw, 110px);
+  height: clamp(72px, 8vw, 110px);
+  object-fit: contain;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.logoFb {
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 1000;
+  color: var(--audience-accent, #ffc72c);
+}
+
+.teamLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--audience-muted, rgba(255, 255, 255, 0.65));
+}
+
+.teamName {
+  display: block;
+  font-size: clamp(22px, 2.2vw, 36px);
+  font-weight: 1000;
+  text-transform: uppercase;
+  font-family: var(--audience-font-team, inherit);
+  color: var(--audience-text, #fff);
+}
+
+.amount {
+  margin-top: 10px;
+  font-size: clamp(28px, 3vw, 48px);
+  font-weight: 1000;
+  color: var(--audience-accent, #ffc72c);
+  font-family: var(--audience-font-bid, inherit);
+}
+
+.unsoldCopy {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--audience-muted, rgba(255, 255, 255, 0.7));
+}

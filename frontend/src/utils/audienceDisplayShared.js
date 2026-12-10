@@ -2,7 +2,18 @@ import { formatCurrency } from './formatters';
 import { maxBidInfoForTeam } from './auctionConstraints';
 import { resolveSquadSize } from './squadFormation';
 
-export function audiencePoolStats(players) {
+export function audiencePoolStats(players, playerPool) {
+  if (playerPool && typeof playerPool === 'object') {
+    const sold = Number(playerPool.sold) || 0;
+    const unsold = Number(playerPool.unsold) || 0;
+    const available = Number(playerPool.available) || 0;
+    return {
+      sold,
+      unsold,
+      available,
+      total: sold + unsold + available,
+    };
+  }
   const list = Array.isArray(players) ? players : [];
   let sold = 0;
   let unsold = 0;
@@ -23,14 +34,20 @@ export function splitDisplayName(name) {
   return { first: parts.slice(0, -1).join(' '), last: parts[parts.length - 1] };
 }
 
-export function formatAudienceMoney(amount, { compact = false } = {}) {
-  const n = Number(amount) || 0;
-  if (compact) {
-    if (n >= 100000) return `${(n / 100000).toFixed(n % 100000 === 0 ? 0 : 2).replace(/\.?0+$/, '')} L`;
-    if (n >= 1000) return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1).replace(/\.?0+$/, '')} K`;
-    return n.toLocaleString('en-IN');
-  }
-  return formatCurrency(n);
+/** Full ₹ amounts with Indian grouping (no K/L shorthand on audience themes). */
+export function formatAudienceMoney(amount) {
+  return formatCurrency(amount);
+}
+
+/** Table/detail cell: "Grade A" not bare "A" when label exists. */
+export function audienceDetailValue(slot, fallbackLabel = 'Detail') {
+  const value = slot?.value;
+  if (value === undefined || value === null || String(value).trim() === '' || value === '—') return '—';
+  const label = String(slot?.label || fallbackLabel).trim();
+  const text = String(value).trim();
+  if (!label || text.toLowerCase().includes(label.toLowerCase())) return text;
+  if (text.length <= 4) return `${label} ${text}`;
+  return text;
 }
 
 export function leadingTeamMaxBid(team, auction, config) {

@@ -29,6 +29,21 @@
   object-fit: contain;
 }
 
+.tournamentTitle {
+  flex: 1;
+  margin: 0 12px;
+  font-size: clamp(18px, 2vw, 32px);
+  font-weight: 1000;
+  text-transform: uppercase;
+  color: var(--audience-accent, #ffc72c);
+  font-family: var(--audience-font-accent, inherit);
+  line-height: 1.05;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sponsorBox {
   margin-left: auto;
   padding: 8px 14px;
@@ -52,9 +67,10 @@
 .body {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-  gap: clamp(12px, 1.5vw, 22px);
+  grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr);
+  gap: clamp(10px, 1.2vw, 18px);
   min-height: 0;
+  align-items: stretch;
 }
 
 .photo {
@@ -123,14 +139,17 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 14px;
-  min-height: 0;
+  margin-top: 10px;
+  min-height: clamp(160px, 22vh, 240px);
 }
 
 .currentBid,
 .teamPanel {
-  padding: 14px;
-  min-height: 120px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
 }
 
 .currentBid {
@@ -147,28 +166,38 @@
 }
 
 .bidAmt {
-  font-size: clamp(36px, 4vw, 64px);
+  font-size: clamp(40px, 4.5vw, 72px);
   font-weight: 1000;
   color: #fff;
   font-family: var(--audience-font-bid, inherit);
+  width: 100%;
 }
 
 .teamPanel {
   background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(15, 23, 42, 0.95));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+  gap: 10px;
+  align-items: flex-start;
 }
 
-.teamLogo {
-  width: 56px;
-  height: 56px;
+.teamLogo,
+.teamLogoFb {
+  width: clamp(72px, 7vw, 104px);
+  height: clamp(72px, 7vw, 104px);
   object-fit: contain;
 }
 
+.teamLogoFb {
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 1000;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--audience-accent, #ffc72c);
+}
+
 .teamLine {
-  font-size: clamp(16px, 1.5vw, 24px);
+  font-size: clamp(20px, 2vw, 34px);
   font-weight: 1000;
   text-transform: uppercase;
   font-family: var(--audience-font-team, inherit);
