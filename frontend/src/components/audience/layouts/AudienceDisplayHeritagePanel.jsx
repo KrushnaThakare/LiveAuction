@@ -10,13 +10,10 @@ import {
   formatAudienceMoney,
   leadingTeamMaxBid,
 } from '../../../utils/audienceDisplayShared';
-import AudienceSponsorLockup from '../AudienceSponsorLockup';
 import s from './AudienceDisplayHeritagePanel.module.css';
 
 export default function AudienceDisplayHeritagePanel({
   title,
-  sponsor,
-  sponsorImageUrl,
   logoSrc,
   transport,
   connected,
@@ -41,12 +38,6 @@ export default function AudienceDisplayHeritagePanel({
       <header className={s.header}>
         {logoSrc ? <img className={s.logo} src={logoSrc} alt="" /> : null}
         <h1 className={s.title}>{title}</h1>
-        <AudienceSponsorLockup
-          className={s.sponsor}
-          variant="gold"
-          sponsorName={sponsor}
-          sponsorImageUrl={sponsorImageUrl}
-        />
         <span className={s.hd}>● HD Theme</span>
       </header>
 

@@ -33,11 +33,6 @@
   color: var(--audience-text, #fff);
 }
 
-.sponsor {
-  margin-left: auto;
-  margin-right: 4px;
-}
-
 .hd {
   font-size: 12px;
   font-weight: 800;

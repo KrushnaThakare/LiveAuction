@@ -10,12 +10,10 @@ import {
   leadingTeamMaxBid,
   splitDisplayName,
 } from '../../../utils/audienceDisplayShared';
-import AudienceSponsorLockup from '../AudienceSponsorLockup';
 import s from './AudienceDisplayNeonGrid.module.css';
 
 export default function AudienceDisplayNeonGrid({
   sponsor,
-  sponsorImageUrl,
   title,
   logoSrc,
   player,
@@ -46,13 +44,10 @@ export default function AudienceDisplayNeonGrid({
           {logoSrc ? <img className={s.logo} src={logoSrc} alt="" /> : null}
           <h2 className={s.eventTitle}>{title}</h2>
         </div>
-        <AudienceSponsorLockup
-          className={s.sponsor}
-          variant="neon"
-          sponsorName={sponsor}
-          sponsorImageUrl={sponsorImageUrl}
-          tag="// Main sponsor"
-        />
+        <div className={s.sponsor}>
+          <span className={s.sponsorTag}>// Main sponsor</span>
+          <strong>{sponsor}</strong>
+        </div>
       </header>
 
       <div className={s.main}>

@@ -56,12 +56,6 @@ public class BroadcastController {
         if (d.getOverlayAudienceBackgroundUrl() != null) {
             t.setOverlayAudienceBackgroundUrl(d.getOverlayAudienceBackgroundUrl().isBlank() ? null : d.getOverlayAudienceBackgroundUrl().trim());
         }
-        if (d.getOverlayAudienceSponsorImageUrl() != null) {
-            t.setOverlayAudienceSponsorImageUrl(d.getOverlayAudienceSponsorImageUrl().isBlank() ? null : d.getOverlayAudienceSponsorImageUrl().trim());
-        }
-        if (d.getOverlayAudienceSponsorName() != null) {
-            t.setOverlayAudienceSponsorName(d.getOverlayAudienceSponsorName().isBlank() ? null : d.getOverlayAudienceSponsorName().trim());
-        }
         if (d.getOverlayMainScalePercent() != null) {
             t.setOverlayMainScalePercent(Math.max(80, Math.min(100, d.getOverlayMainScalePercent())));
         }
@@ -175,22 +169,6 @@ public class BroadcastController {
         }
     }
 
-    @PostMapping("/audience-sponsor-lockup")
-    public ResponseEntity<ApiResponse<String>> uploadAudienceSponsorLockup(
-            @PathVariable Long tournamentId,
-            @RequestParam("file") MultipartFile file) {
-        try {
-            Tournament t = tournamentService.findById(tournamentId);
-            String url = fileStorage.saveTournamentBanner(file);
-            t.setOverlayAudienceSponsorImageUrl(url);
-            tournamentService.saveTournament(t);
-            overlayPushService.pushStudioSnapshot(tournamentId);
-            return ResponseEntity.ok(ApiResponse.success("Sponsor lockup uploaded", url));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
-        }
-    }
-
     @PostMapping("/countdown")
     public ResponseEntity<ApiResponse<BroadcastSettingsDto>> triggerCountdown(
             @PathVariable Long tournamentId,
@@ -214,8 +192,6 @@ public class BroadcastController {
                 .publicViewShowUnsold(t.getPublicViewShowUnsold())
                 .publicViewShowRemaining(t.getPublicViewShowRemaining())
                 .overlayAudienceBackgroundUrl(t.getOverlayAudienceBackgroundUrl())
-                .overlayAudienceSponsorImageUrl(t.getOverlayAudienceSponsorImageUrl())
-                .overlayAudienceSponsorName(t.getOverlayAudienceSponsorName())
                 .overlayMainScalePercent(t.getOverlayMainScalePercent() != null ? t.getOverlayMainScalePercent() : 94)
                 .overlayDisplayFont(t.getOverlayDisplayFont() != null ? t.getOverlayDisplayFont() : "sport")
                 .overlayMainLayout(t.getOverlayMainLayout() != null ? t.getOverlayMainLayout() : "classic")
