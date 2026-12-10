@@ -301,7 +301,7 @@ export default function DisplayStudioPage() {
       <section className="card p-4 space-y-3">
         <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: 'var(--color-text-secondary)' }}>Legacy main overlay layouts</h2>
         <div className="grid sm:grid-cols-2 gap-3">
-          {MAIN_OVERLAY_LAYOUTS.filter((layout) => !LOWER_THIRD_PREMIUM_LAYOUTS.some((p) => p.id === layout.id)).map((layout) => (
+          {MAIN_OVERLAY_LAYOUTS.filter((layout) => !LOWER_THIRD_PREMIUM_LAYOUTS.some((p) => p.id === layout.id) && !layout.id.startsWith('main-')).map((layout) => (
             <label key={layout.id} className={`rounded-xl p-3 border cursor-pointer ${settings.overlayMainLayout === layout.id ? 'border-blue-500' : ''}`}
               style={{ borderColor: settings.overlayMainLayout === layout.id ? 'var(--color-primary)' : 'var(--color-border)', background: 'var(--color-surface-2)' }}>
               <input

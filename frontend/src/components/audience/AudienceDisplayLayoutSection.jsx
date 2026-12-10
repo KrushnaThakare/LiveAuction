@@ -3,7 +3,6 @@ import thumb from './AudienceDisplayLayoutThumbs.module.css';
 
 const THUMB_CLASS = {
   audThumbClassic: thumb.thumbClassic,
-  audThumbArena: thumb.thumbArena,
   audThumbHeritage: thumb.thumbHeritage,
   audThumbNeon: thumb.thumbNeon,
   audThumbGold: thumb.thumbGold,
@@ -17,7 +16,7 @@ export default function AudienceDisplayLayoutSection({ selected, onSelect }) {
           Audience display layout
         </h2>
         <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
-          Premium themes inspired by stadium spotlight, heritage TV, neon esports, and gold broadcast boards.
+          Heritage TV, neon esports, and gold broadcast boards (plus classic). Arena spotlight removed — use Classic or Broadcast gold.
           Player photos always use <strong>contain</strong> (no crop). Save studio, then refresh Audience Display.
         </p>
       </div>
