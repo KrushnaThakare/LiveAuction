@@ -62,15 +62,8 @@
   flex-direction: column;
 }
 
-.photoCol {
-  display: flex;
-  min-height: 0;
-}
-
 .photoFrame {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
+  height: 100%;
   border: 3px solid rgba(255, 255, 255, 0.15);
   border-radius: 8px;
 }
@@ -135,19 +128,16 @@
 .bidCol {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 14px;
-  padding: 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
   background: rgba(15, 8, 12, 0.55);
   border-radius: 12px;
-  min-height: 0;
 }
 
 .bidCircle {
-  width: 100%;
-  max-width: 280px;
-  margin: 0 auto;
+  width: min(100%, 240px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 3px dashed rgba(255, 255, 255, 0.55);
@@ -155,17 +145,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px 16px;
+  padding: 16px;
   text-align: center;
-}
-
-.bidCircleAmtWrap {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 6px;
-  min-height: 0;
 }
 
 .bidCircleLabel {
@@ -176,70 +157,38 @@
 }
 
 .bidCircleAmt {
-  font-size: clamp(28px, 3.2vw, 52px);
+  font-size: clamp(36px, 4vw, 64px);
   font-weight: 1000;
   color: var(--audience-bid, #00d26a);
   font-family: var(--audience-font-bid, inherit);
   line-height: 1;
-  width: 100%;
 }
 
-.teamBlock {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 16px 12px;
-  background: rgba(0, 0, 0, 0.28);
-  border-radius: 12px;
-  min-height: 120px;
-}
-
-.teamLogo,
-.teamLogoFb {
-  width: clamp(88px, 9vw, 128px);
-  height: clamp(88px, 9vw, 128px);
+.teamLogo {
+  width: 72px;
+  height: 72px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
-}
-
-.teamLogoFb {
-  display: grid;
-  place-items: center;
-  font-size: 2.75rem;
-  font-weight: 1000;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--audience-accent, #ffc72c);
+  margin-top: -24px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
 }
 
 .teamName {
-  font-size: clamp(22px, 2.2vw, 40px);
+  font-size: clamp(18px, 1.6vw, 28px);
   font-weight: 1000;
   text-transform: uppercase;
   text-align: center;
   font-family: var(--audience-font-team, inherit);
   color: var(--audience-text, #fff);
-  line-height: 1.05;
 }
 
 .maxBid {
   width: 100%;
-  padding: 12px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  padding: 10px;
+  text-align: center;
   background: rgba(0, 0, 0, 0.45);
-  font-size: clamp(13px, 1vw, 16px);
+  font-size: clamp(14px, 1.1vw, 18px);
   font-weight: 900;
   text-transform: uppercase;
-}
-
-.maxBid strong {
-  color: var(--audience-accent, #ffc72c);
-  font-size: clamp(16px, 1.3vw, 22px);
 }
 
 .sync {

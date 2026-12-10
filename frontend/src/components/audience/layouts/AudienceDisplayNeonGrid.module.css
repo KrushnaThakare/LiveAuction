@@ -22,26 +22,6 @@
   object-fit: contain;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.eventTitle {
-  margin: 0;
-  font-size: clamp(14px, 1.2vw, 20px);
-  font-weight: 1000;
-  text-transform: uppercase;
-  color: #22d3ee;
-  line-height: 1.1;
-  max-width: min(42vw, 420px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .sponsor {
   text-align: right;
 }
@@ -181,25 +161,14 @@
   align-items: center;
 }
 
-.teamLogo,
-.teamLogoFb {
-  width: clamp(72px, 7vw, 100px);
-  height: clamp(72px, 7vw, 100px);
+.teamLogo {
+  width: 56px;
+  height: 56px;
   object-fit: contain;
 }
 
-.teamLogoFb {
-  display: grid;
-  place-items: center;
-  font-size: 2rem;
-  font-weight: 1000;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.35);
-  color: #22d3ee;
-}
-
 .teamTitle {
-  font-size: clamp(20px, 1.8vw, 30px);
+  font-size: clamp(16px, 1.4vw, 22px);
   font-weight: 1000;
   text-transform: uppercase;
   font-family: var(--audience-font-team, inherit);
