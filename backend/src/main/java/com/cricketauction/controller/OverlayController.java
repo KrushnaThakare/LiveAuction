@@ -46,8 +46,7 @@ public class OverlayController {
             @PathVariable Long tournamentId,
             @RequestParam(value = "token", required = false) String token,
             @RequestParam(value = "includePlayers", defaultValue = "false") boolean includePlayers,
-            @RequestParam(value = "studio", defaultValue = "false") boolean studio,
-            @RequestParam(value = "light", defaultValue = "false") boolean light) {
+            @RequestParam(value = "studio", defaultValue = "false") boolean studio) {
         Tournament t = tournamentService.findById(tournamentId);
         validateOverlayAccess(t, token, studio);
         AuctionStateResponse auction = auctionService.getAuctionState(tournamentId);
@@ -57,9 +56,7 @@ public class OverlayController {
         Map<String, Object> payload = new HashMap<>();
         payload.put("auction", auction);
         payload.put("teams", teams);
-        if (!light) {
-            payload.put("playerPool", playerService.auctionPoolCounts(tournamentId));
-        }
+        payload.put("playerPool", playerService.auctionPoolCounts(tournamentId));
         return ResponseEntity.ok(ApiResponse.success(payload));
     }
 

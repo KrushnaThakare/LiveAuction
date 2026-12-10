@@ -6,7 +6,6 @@ export const overlayApi = {
       ...(token ? { token } : {}),
       ...(options.includePlayers ? { includePlayers: true } : {}),
       ...(options.studio ? { studio: true } : {}),
-      ...(options.light ? { light: true } : {}),
     },
   }),
   getConfig: (tournamentId, token) => api.get(`/overlay/${tournamentId}/config`, { params: token ? { token } : {} }),
