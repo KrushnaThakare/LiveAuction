@@ -22,6 +22,7 @@ import {
   POOL_FILTER_ALL,
 } from '../utils/playerPoolFilter';
 import { canTeamBid, isSquadFull, maxAllowedBid } from '../utils/auctionConstraints';
+import { enqueueAuctionMutation } from '../utils/auctionMutationQueue';
 import SequentialImage from '../components/common/SequentialImage';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
@@ -64,7 +65,7 @@ function hasDifferentLiveAuctionValue(a, b) {
   );
 }
 
-const CALLING_BID_DEBOUNCE_MS = 300;
+const CALLING_BID_DEBOUNCE_MS = 450;
 
 function buildClosedAuctionState(active, status) {
   if (!active) return null;
@@ -333,17 +334,6 @@ export default function AuctionPage() {
     };
   }, [activeTournament, fetchAll]);
 
-  /* ── poll while active ── */
-  useEffect(() => {
-    if (auctionState?.status !== 'ACTIVE') return;
-    const id = setInterval(async () => {
-      if (!activeTournament) return;
-      const res = await auctionApi.getState(activeTournament.id);
-      applyServerAuctionState(res.data.data, 'poll-response');
-    }, 5000);
-    return () => clearInterval(id);
-  }, [auctionState?.status, activeTournament, applyServerAuctionState]);
-
   /* ── start specific player ── */
   const handleStartAuction = useCallback(async (player) => {
     if (!activeTournament || actionLoading) return;
@@ -459,10 +449,22 @@ export default function AuctionPage() {
     setBidKey(k => k + 1);
     setTimeout(() => setBidFlash(false), 800);
     try {
+      if (callingBidTimerRef.current) {
+        clearTimeout(callingBidTimerRef.current);
+        callingBidTimerRef.current = null;
+      }
       const amount = proposedBid ?? currentBid;
-      const request = auctionApi.assignBid(activeTournament.id, teamId, amount);
-      assignPromiseRef.current = request;
-      const res = await request;
+      const sessionBid = currentBid;
+      const pendingAmt = latestCallingBidRef.current;
+      assignPromiseRef.current = enqueueAuctionMutation(async () => {
+        let bidForAssign = amount;
+        if (pendingAmt != null && Number(pendingAmt) !== Number(sessionBid)) {
+          await auctionApi.updateCallingBid(activeTournament.id, pendingAmt);
+          bidForAssign = pendingAmt;
+        }
+        return auctionApi.assignBid(activeTournament.id, teamId, bidForAssign);
+      });
+      const res = await assignPromiseRef.current;
       pendingCallingBidAuctionRef.current = null;
       setAuctionState(res.data.data);
       publishOverlayAuctionUpdate(activeTournament.id, res.data.data, teams);
@@ -493,7 +495,9 @@ export default function AuctionPage() {
       while (amountToSend != null) {
         pendingCallingBidRef.current = null;
         logBidSync('request', { currentBid: amountToSend });
-        const res = await auctionApi.updateCallingBid(activeTournament.id, amountToSend);
+        const res = await enqueueAuctionMutation(() => (
+          auctionApi.updateCallingBid(activeTournament.id, amountToSend)
+        ));
         logBidSync('response', res.data.data);
         const returnedBid = Number(res.data.data?.currentBid);
         if (
