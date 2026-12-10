@@ -34,36 +34,42 @@ public class OverlayPushService {
     @Async("overlayPushExecutor")
     public void pushSnapshot(Long tournamentId) {
         AuctionStateResponse auction = auctionService.getAuctionState(tournamentId);
-        pushSnapshotPayload(tournamentId, auction, true);
+        pushSnapshotPayload(tournamentId, auction, true, true);
     }
 
     @Async("overlayPushExecutor")
     public void pushSnapshot(Long tournamentId, AuctionStateResponse auction) {
-        pushSnapshotPayload(tournamentId, auction, true);
+        pushSnapshotPayload(tournamentId, auction, true, true);
     }
 
     @Async("overlayPushExecutor")
     public void pushLightweightSnapshot(Long tournamentId, AuctionStateResponse auction) {
-        pushSnapshotPayload(tournamentId, auction, false);
+        pushSnapshotPayload(tournamentId, auction, false, false);
+    }
+
+    /** Live bid updates skip pool counts; terminal auction actions include them. */
+    @Async("overlayPushExecutor")
+    public void pushLightweightSnapshotWithPool(Long tournamentId, AuctionStateResponse auction) {
+        pushSnapshotPayload(tournamentId, auction, false, true);
     }
 
     @Async("overlayPushExecutor")
     public void pushLightweightSnapshot(Long tournamentId) {
         AuctionStateResponse auction = auctionService.getAuctionState(tournamentId);
-        pushSnapshotPayload(tournamentId, auction, false);
+        pushSnapshotPayload(tournamentId, auction, false, false);
     }
 
     @Async("overlayPushExecutor")
     public void pushSquadSnapshot(Long tournamentId) {
         AuctionStateResponse auction = auctionService.getAuctionState(tournamentId);
-        pushSnapshotPayload(tournamentId, auction, true);
+        pushSnapshotPayload(tournamentId, auction, true, true);
     }
 
     /** Studio overlay screens (Audience Display) — bypasses overlayEnabled gate */
     @Async("overlayPushExecutor")
     public void pushStudioSnapshot(Long tournamentId) {
         AuctionStateResponse auction = auctionService.getAuctionState(tournamentId);
-        pushStudioSnapshotPayload(tournamentId, auction, true);
+        pushStudioSnapshotPayload(tournamentId, auction, true, true);
     }
 
     @Async("overlayPushExecutor")
@@ -72,22 +78,24 @@ public class OverlayPushService {
                 Map.of("broadcastDisabled", true));
     }
 
-    private void pushSnapshotPayload(Long tournamentId, AuctionStateResponse auction, boolean includePlayers) {
+    private void pushSnapshotPayload(Long tournamentId, AuctionStateResponse auction, boolean includePlayers, boolean includePoolCounts) {
         Tournament tournament = tournamentService.findById(tournamentId);
         if (!Boolean.TRUE.equals(tournament.getOverlayEnabled())) {
             return;
         }
-        pushStudioSnapshotPayload(tournamentId, auction, includePlayers);
+        pushStudioSnapshotPayload(tournamentId, auction, includePlayers, includePoolCounts);
     }
 
-    private void pushStudioSnapshotPayload(Long tournamentId, AuctionStateResponse auction, boolean includePlayers) {
+    private void pushStudioSnapshotPayload(Long tournamentId, AuctionStateResponse auction, boolean includePlayers, boolean includePoolCounts) {
         List<TeamResponse> teams = includePlayers
                 ? teamService.getTeamsByTournament(tournamentId)
                 : teamService.getTeamSummariesByTournament(tournamentId);
         Map<String, Object> payload = new HashMap<>();
         payload.put("auction", auction);
         payload.put("teams", teams);
-        payload.put("playerPool", playerService.auctionPoolCounts(tournamentId));
+        if (includePoolCounts) {
+            payload.put("playerPool", playerService.auctionPoolCounts(tournamentId));
+        }
         messagingTemplate.convertAndSend("/topic/overlay/" + tournamentId + "/snapshot", payload);
     }
 }
