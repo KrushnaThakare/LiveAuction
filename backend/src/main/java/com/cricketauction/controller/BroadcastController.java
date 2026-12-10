@@ -83,7 +83,6 @@ public class BroadcastController {
         if (d.getOverlayShowPlayerTransition() != null) t.setOverlayShowPlayerTransition(d.getOverlayShowPlayerTransition());
         if (d.getOverlayShowBidPop() != null) t.setOverlayShowBidPop(d.getOverlayShowBidPop());
         if (d.getOverlayShowSquadFormation() != null) t.setOverlayShowSquadFormation(d.getOverlayShowSquadFormation());
-        if (d.getOverlayShowAudienceGavel() != null) t.setOverlayShowAudienceGavel(d.getOverlayShowAudienceGavel());
         if (d.getMaxSquadSize() != null) t.setMaxSquadSize(squadSizeOrDefault(d.getMaxSquadSize()));
         if (d.getWhatsappAutoEnabled() != null) t.setWhatsappAutoEnabled(d.getWhatsappAutoEnabled());
         if (Boolean.FALSE.equals(d.getTokenEnabled())) t.setOverlaySecretToken(null);
@@ -211,7 +210,6 @@ public class BroadcastController {
                 .overlayShowPlayerTransition(t.getOverlayShowPlayerTransition())
                 .overlayShowBidPop(t.getOverlayShowBidPop())
                 .overlayShowSquadFormation(t.getOverlayShowSquadFormation())
-                .overlayShowAudienceGavel(t.getOverlayShowAudienceGavel() != null ? t.getOverlayShowAudienceGavel() : true)
                 .maxSquadSize(squadSizeOrDefault(t.getMaxSquadSize()))
                 .tokenEnabled(t.getOverlaySecretToken() != null && !t.getOverlaySecretToken().isBlank())
                 .overlaySecretToken(includeSecret ? t.getOverlaySecretToken() : null)
