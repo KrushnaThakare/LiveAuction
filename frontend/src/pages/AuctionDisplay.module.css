@@ -93,6 +93,45 @@
   background-color: #0f172a;
 }
 
+.resultLayer_heritage_panel {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(212, 175, 55, 0.14), transparent 40%),
+    rgba(42, 10, 18, 0.42);
+}
+
+.resultLayer_heritage_panel .resultTitle {
+  color: #e8c547;
+  text-shadow: 0 0 48px rgba(212, 175, 55, 0.5);
+}
+
+.resultLayer_neon_grid {
+  background:
+    radial-gradient(circle at 35% 40%, rgba(244, 114, 182, 0.12), transparent 38%),
+    radial-gradient(circle at 70% 55%, rgba(34, 211, 238, 0.1), transparent 36%),
+    rgba(6, 4, 20, 0.55);
+}
+
+.resultLayer_neon_grid .resultTitle {
+  color: #22d3ee;
+  text-shadow: 0 0 42px rgba(34, 211, 238, 0.55);
+}
+
+.resultLayer_broadcast_gold {
+  background:
+    linear-gradient(118deg, rgba(15, 23, 42, 0.55) 54%, rgba(245, 215, 110, 0.12) 54%, transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(245, 215, 110, 0.1), transparent 42%),
+    rgba(8, 14, 28, 0.38);
+}
+
+.resultLayer_broadcast_gold .resultTitle {
+  color: #f5d76e;
+  text-shadow: 0 0 52px rgba(245, 215, 110, 0.48);
+}
+
+.resultCardThemed {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
 .shellDuringCinematic {
   opacity: 0;
   pointer-events: none;

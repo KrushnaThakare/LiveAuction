@@ -11,11 +11,13 @@ import {
   leadingTeamMaxBid,
   splitDisplayName,
 } from '../../../utils/audienceDisplayShared';
+import AudienceSponsorLockup from '../AudienceSponsorLockup';
 import s from './AudienceDisplayBroadcastGold.module.css';
 
 export default function AudienceDisplayBroadcastGold({
   title,
   sponsor,
+  sponsorImageUrl,
   logoSrc,
   player,
   auction,
@@ -44,10 +46,12 @@ export default function AudienceDisplayBroadcastGold({
           {logoSrc ? <img className={s.logo} src={logoSrc} alt="" /> : null}
         </div>
         <h1 className={s.tournamentTitle}>{title}</h1>
-        <div className={s.sponsorBox}>
-          <span>Main sponsor</span>
-          <strong>{sponsor}</strong>
-        </div>
+        <AudienceSponsorLockup
+          className={s.sponsorBox}
+          variant="gold"
+          sponsorName={sponsor}
+          sponsorImageUrl={sponsorImageUrl}
+        />
       </header>
 
       {!showVerdict && (

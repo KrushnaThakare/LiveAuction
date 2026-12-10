@@ -16,6 +16,8 @@ public class BroadcastSettingsDto {
     private Boolean publicViewShowUnsold;
     private Boolean publicViewShowRemaining;
     private String overlayAudienceBackgroundUrl;
+    private String overlayAudienceSponsorImageUrl;
+    private String overlayAudienceSponsorName;
     private Integer overlayMainScalePercent;
     private String overlayDisplayFont;
     private String overlayMainLayout;
