@@ -260,6 +260,10 @@ public class Tournament {
     @Column(name = "overlay_main_font_zones", columnDefinition = "TEXT")
     private String overlayMainFontZones;
 
+    @Column(name = "overlay_audience_layout", length = 48)
+    @Builder.Default
+    private String overlayAudienceLayout = "classic";
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

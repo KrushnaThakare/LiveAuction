@@ -13,6 +13,7 @@ export function applyAudienceDisplayDefaults(settings) {
     overlayAudienceNameBlockAccent: '',
     overlayAudienceFontZones: null,
     overlayShowTeamMaxBid: true,
+    overlayAudienceLayout: 'classic',
   };
 }
 

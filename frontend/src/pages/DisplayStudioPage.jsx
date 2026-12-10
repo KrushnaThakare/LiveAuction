@@ -13,6 +13,7 @@ import {
 import LowerThirdStudioSection from '../components/overlay/lowerThird/LowerThirdStudioSection';
 import { LOWER_THIRD_PREMIUM_LAYOUTS } from '../components/overlay/lowerThird/lowerThirdUtils';
 import PlayerIntroStudioSection from '../components/overlay/playerIntro/PlayerIntroStudioSection';
+import AudienceDisplayLayoutSection from '../components/audience/AudienceDisplayLayoutSection';
 import { parseIntroStudioConfig, serializeIntroStudioConfig } from '../utils/overlayIntroStudio';
 import {
   AUDIENCE_FONT_ZONE_DEFS,
@@ -78,6 +79,7 @@ export default function DisplayStudioPage() {
         overlayMainScalePercent: loaded.overlayMainScalePercent ?? 94,
         overlayDisplayFont: loaded.overlayDisplayFont || 'sport',
         overlayMainLayout: loaded.overlayMainLayout || 'classic',
+        overlayAudienceLayout: loaded.overlayAudienceLayout || 'classic',
         overlayShowTeamMaxBid: loaded.overlayShowTeamMaxBid !== false,
         logoUrl: loaded.logoUrl || activeTournament?.logoUrl || '',
       });
@@ -235,6 +237,11 @@ export default function DisplayStudioPage() {
           </div>
         </div>
       </section>
+
+      <AudienceDisplayLayoutSection
+        selected={settings.overlayAudienceLayout || 'classic'}
+        onSelect={(id) => setSettings((s) => ({ ...s, overlayAudienceLayout: id }))}
+      />
 
       <PlayerIntroStudioSection
         tournamentId={tid}
