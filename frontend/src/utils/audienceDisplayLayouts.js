@@ -8,6 +8,12 @@ export const AUDIENCE_DISPLAY_LAYOUTS = [
     thumbClass: 'audThumbClassic',
   },
   {
+    id: 'arena-spotlight',
+    label: 'Arena spotlight',
+    description: 'Stadium hero: glowing circular player, bottom ribbon, team purse board.',
+    thumbClass: 'audThumbArena',
+  },
+  {
     id: 'heritage-panel',
     label: 'Heritage panel',
     description: 'Full-height portrait, maroon stats table, circular live bid.',
@@ -29,6 +35,5 @@ export const AUDIENCE_DISPLAY_LAYOUTS = [
 
 export function resolveAudienceLayoutId(config) {
   const id = String(config?.overlayAudienceLayout || 'classic').trim();
-  if (id === 'arena-spotlight') return 'classic';
   return AUDIENCE_DISPLAY_LAYOUTS.some((l) => l.id === id) ? id : 'classic';
 }
