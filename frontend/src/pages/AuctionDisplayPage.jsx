@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Activity, BarChart3, Radio, Shield, Target, TrendingUp, Trophy, UserRound } from 'lucide-react';
+import { Activity, BarChart3, Shield, Target, TrendingUp, Trophy } from 'lucide-react';
 import { useOverlayRealtime } from '../hooks/useOverlayRealtime';
 import { useTimedPlayerStatsOverlay } from '../hooks/useTimedPlayerStatsOverlay';
 import { useCinematicPlayerIntro } from '../hooks/useCinematicPlayerIntro';
 import { useOverlayBidPop } from '../hooks/useOverlayBidPop';
 import { resolveUrl } from '../utils/resolveUrl';
-import { driveImg } from '../utils/driveImage';
 import { playerIdLabel } from '../utils/playerSearch';
 import { hasPlayerStats, statValue } from '../utils/playerStats';
 import { AUDIENCE_DETAIL_SLOTS, buildDetailSlotDefs, resolvePlayerDetailSlots } from '../utils/playerDisplayExtras';
-import { getAuctionDisplayName, getRoleShortLabel, formatSquadPickLabel } from '../utils/formatters';
+import { getAuctionDisplayName, formatSquadPickLabel } from '../utils/formatters';
 import { splitNameForPlate } from '../utils/playerNamePlate';
 import OverlayFullscreenButton from '../components/common/OverlayFullscreenButton';
 import GavelOverlay from '../components/common/GavelOverlay';
@@ -32,6 +31,8 @@ import AudienceDisplayStudioMenu from '../components/overlay/AudienceDisplayStud
 import AudienceSquadBoardLayer from '../components/overlay/AudienceSquadBoardLayer';
 import TournamentLogoFlashLayer from '../components/overlay/TournamentLogoFlashLayer';
 import { useAudienceDisplayShortcuts } from '../hooks/useAudienceDisplayShortcuts';
+import AudienceDisplayRouter from '../components/audience/AudienceDisplayRouter';
+import { resolveAudienceLayoutId } from '../utils/audienceDisplayLayouts';
 
 const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const FALLBACK_DETAIL_SLOT = { label: 'Detail', value: '—' };
@@ -236,10 +237,12 @@ export default function AuctionDisplayPage() {
   const countdownBackgroundStyle = overlayDisplayStyle(config, { includeBackground: true });
   const logoSrc = config?.logoUrl ? resolveUrl(config.logoUrl) : null;
   const namePlate = splitNameForPlate(player?.name);
+  const audienceLayout = resolveAudienceLayoutId(config);
+  const layoutShellClass = styles[`layout_${audienceLayout.replace(/-/g, '_')}`] || '';
 
   return (
     <main
-      className={`${styles.screen} ${isResult ? styles.resultMode : ''} ${status === 'UNSOLD' ? styles.unsoldMode : ''} ${showCinematicLayer ? styles.cinematicMode : ''}`}
+      className={`${styles.screen} ${layoutShellClass} ${isResult ? styles.resultMode : ''} ${status === 'UNSOLD' ? styles.unsoldMode : ''} ${showCinematicLayer ? styles.cinematicMode : ''}`}
       style={screenStyle}
     >
       <OverlayFullscreenButton />
@@ -260,100 +263,31 @@ export default function AuctionDisplayPage() {
           <div>Connecting Audience Display…</div>
         </div>
       )}
-      <div className={`${styles.shell} ${showCinematicLayer ? styles.shellDuringCinematic : ''} ${audienceMode === 'squadBoard' || audienceMode === 'tournamentLogo' ? styles.shellHidden : ''}`}>
-        <header className={styles.topBar}>
-          <div className="flex items-center gap-3 min-w-0">
-            {logoSrc ? (
-              <img src={logoSrc} alt="" className={styles.tournamentLogo} />
-            ) : null}
-            <div className="min-w-0">
-              <div className={styles.brandKicker}>
-                {transport === 'websocket' || connected ? 'Live Sync Connected' : transport === 'polling' ? 'Polling Feed (check WebSocket)' : 'Connecting Live Feed'}
-              </div>
-              <div className={styles.title}>{title}</div>
-            </div>
-          </div>
-          <div className={styles.sponsor}>{sponsor}</div>
-        </header>
-
-        <section className={styles.mainGrid}>
-          <aside className={styles.detailsPanel}>
-            <div className={styles.playerNameCard}>
-              <div className={styles.playerNameCardStripe} aria-hidden />
-              <div className={styles.playerNameCardSlash} aria-hidden />
-              <div className={styles.playerNameCardLabel}>{player?.id ? playerIdLabel(player) : 'Player On Auction'}</div>
-              <h1 className={styles.playerName}>
-                <span className={styles.playerNameLead}>{namePlate.lead}</span>
-                {namePlate.tail ? (
-                  <span className={styles.playerNameTail}>{namePlate.tail}</span>
-                ) : null}
-              </h1>
-            </div>
-            <div className={styles.detailGrid}>
-              <div className={`${styles.glass} ${styles.detailCard}`}>
-                <div className={styles.label}>{categorySlot.label}</div>
-                <div className={`${styles.value} ${styles.valueClamp}`} title={categorySlot.value}>{categorySlot.value}</div>
-              </div>
-              <div className={`${styles.glass} ${styles.detailCard}`}>
-                <div className={styles.label}>Role</div>
-                <div className={styles.value}>{getRoleShortLabel(player?.role, config?.playerRoles)}</div>
-              </div>
-              <div className={`${styles.glass} ${styles.detailCard}`}>
-                <div className={styles.label}>Base Price</div>
-                <div className={styles.value}>{money(player?.basePrice)}</div>
-              </div>
-              <div className={`${styles.glass} ${styles.detailCard}`}>
-                <div className={styles.label}>{ageSlot.label}</div>
-                <div className={`${styles.value} ${styles.valueClamp}`} title={ageSlot.value}>{ageSlot.value}</div>
-              </div>
-            </div>
-          </aside>
-
-          <div className={styles.imageFrame}>
-            {player?.imageUrl ? (
-              <img className={styles.playerImage} src={driveImg(player.imageUrl) || resolveUrl(player.imageUrl)} alt={player.name} />
-            ) : (
-              <div className={styles.imageFallback}><UserRound size={150} /></div>
-            )}
-          </div>
-
-          <aside className={styles.bidPanel}>
-            <div className={`${styles.glass} ${styles.bidCard}`}>
-              <div className={styles.label}>Current Bid</div>
-              <BidAmountDisplay
-                className={styles.bidAmount}
-                amount={auction?.currentBid}
-                formatAmount={money}
-                popToken={bidPopToken}
-              />
-            </div>
-
-            <div className={`${styles.glass} ${styles.teamCard} ${isSold ? styles.teamCardSold : ''}`}>
-              {team?.logoUrl ? (
-                <img className={styles.teamLogo} src={resolveUrl(team.logoUrl)} alt={team.name} />
-              ) : (
-                <div className={`${styles.teamLogo} ${styles.logoFallback}`}>
-                  {(auction?.highestBidderTeamName || 'A')[0]}
-                </div>
-              )}
-              <div>
-                <div className={styles.label}>{isSold ? 'Winning Team' : 'Currently Bidding'}</div>
-                <div className={styles.teamName}>
-                  {auction?.highestBidderTeamName || 'Awaiting Bid'}
-                  {squadPickLabel && <span className={styles.squadPickBadge}>{squadPickLabel}</span>}
-                </div>
-              </div>
-            </div>
-
-            {showStatsIntro && <PlayerStatsPanel player={player} />}
-          </aside>
-        </section>
-
-        <footer className={styles.statusBar}>
-          <div className={styles.livePill}><span className={styles.dot} /> {status}</div>
-          <div className={styles.statusText}><Radio size={34} /> {liveText}</div>
-          <div className={styles.nextBid}>Next: {money(auction?.nextBidAmount)}</div>
-        </footer>
+      <div className={`${styles.shell} ${audienceLayout !== 'classic' ? styles.shellFlex : ''} ${showCinematicLayer ? styles.shellDuringCinematic : ''} ${audienceMode === 'squadBoard' || audienceMode === 'tournamentLogo' ? styles.shellHidden : ''}`}>
+        <AudienceDisplayRouter
+          config={config}
+          title={title}
+          sponsor={sponsor}
+          logoSrc={logoSrc}
+          transport={transport}
+          connected={connected}
+          player={player}
+          auction={auction}
+          team={team}
+          teams={teams}
+          players={data?.players}
+          bidPopToken={bidPopToken}
+          categorySlot={categorySlot}
+          ageSlot={ageSlot}
+          status={status}
+          isSold={isSold}
+          liveText={liveText}
+          squadPickLabel={squadPickLabel}
+          namePlate={namePlate}
+          money={money}
+          showStatsIntro={showStatsIntro}
+          PlayerStatsPanel={PlayerStatsPanel}
+        />
       </div>
 
       {showResultLayer && (

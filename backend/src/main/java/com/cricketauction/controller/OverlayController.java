@@ -127,6 +127,7 @@ public class OverlayController {
                 .overlayAudienceNameBlockAccent(t.getOverlayAudienceNameBlockAccent())
                 .overlayAudienceFontZones(t.getOverlayAudienceFontZones())
                 .overlayMainFontZones(t.getOverlayMainFontZones())
+                .overlayAudienceLayout(t.getOverlayAudienceLayout() != null ? t.getOverlayAudienceLayout() : "classic")
                 .build();
     }
 

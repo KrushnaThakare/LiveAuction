@@ -1,0 +1,39 @@
+/** Selectable Audience Display themes (classic = existing three-column layout). */
+
+export const AUDIENCE_DISPLAY_LAYOUTS = [
+  {
+    id: 'classic',
+    label: 'Classic (current)',
+    description: 'Three-column arena: details, centred photo, bid panel.',
+    thumbClass: 'audThumbClassic',
+  },
+  {
+    id: 'arena-spotlight',
+    label: 'Arena spotlight',
+    description: 'Stadium hero: glowing circular player, bottom ribbon, team purse board.',
+    thumbClass: 'audThumbArena',
+  },
+  {
+    id: 'heritage-panel',
+    label: 'Heritage panel',
+    description: 'Full-height portrait, maroon stats table, circular live bid.',
+    thumbClass: 'audThumbHeritage',
+  },
+  {
+    id: 'neon-grid',
+    label: 'Neon grid',
+    description: 'Cyber broadcast: neon name, live bid tower, auction pool cards.',
+    thumbClass: 'audThumbNeon',
+  },
+  {
+    id: 'broadcast-gold',
+    label: 'Broadcast gold',
+    description: 'TV gold slash nameplate, split bid/team panel, stats ticker.',
+    thumbClass: 'audThumbGold',
+  },
+];
+
+export function resolveAudienceLayoutId(config) {
+  const id = String(config?.overlayAudienceLayout || 'classic').trim();
+  return AUDIENCE_DISPLAY_LAYOUTS.some((l) => l.id === id) ? id : 'classic';
+}

@@ -1,0 +1,65 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  text-align: left;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border, #334155);
+  background: var(--color-surface-2, #1e293b);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.cardSelected {
+  border-color: var(--color-primary, #3b82f6);
+  box-shadow: 0 0 0 1px var(--color-primary, #3b82f6);
+}
+
+.thumb {
+  height: 88px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+  background: #0f172a;
+}
+
+.thumbLabel {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 4px #000;
+}
+
+.desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--color-text-secondary, #94a3b8);
+  margin: 0;
+}
+
+.thumbClassic {
+  background: linear-gradient(135deg, #0b1020, #1e3a5f);
+}
+
+.thumbArena {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 199, 44, 0.35), transparent 55%), #060a14;
+}
+
+.thumbHeritage {
+  background: linear-gradient(90deg, #3f1018 0%, #3f1018 35%, #1a0a0e 35%), repeating-linear-gradient(-12deg, transparent, transparent 8px, rgba(255,255,255,0.04) 8px, rgba(255,255,255,0.04) 9px);
+}
+
+.thumbNeon {
+  background: linear-gradient(165deg, #ec489933, #22d3ee22), #0a0618;
+}
+
+.thumbGold {
+  background: linear-gradient(125deg, #0f172a 55%, #f5d76e 55%, #f5d76e 62%, #0f172a 62%);
+}
