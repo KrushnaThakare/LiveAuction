@@ -171,7 +171,8 @@ public class SchemaFixRunner implements ApplicationRunner {
             "overlay_audience_name_block_accent VARCHAR(32)",
             "overlay_audience_font_zones TEXT",
             "overlay_main_font_zones TEXT",
-            "overlay_audience_layout VARCHAR(48) DEFAULT 'classic'"
+            "overlay_audience_layout VARCHAR(48) DEFAULT 'classic'",
+            "overlay_show_audience_gavel BOOLEAN DEFAULT TRUE"
         });
     }
 
