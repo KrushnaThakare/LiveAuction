@@ -116,6 +116,14 @@ public class Tournament {
     @Column(name = "overlay_audience_background_url", length = 500)
     private String overlayAudienceBackgroundUrl;
 
+    /** Audience display: optional sponsor lockup image (PNG/JPG) */
+    @Column(name = "overlay_audience_sponsor_image_url", length = 500)
+    private String overlayAudienceSponsorImageUrl;
+
+    /** Audience display: sponsor name when no image (URL ?sponsor= still overrides live) */
+    @Column(name = "overlay_audience_sponsor_name", length = 160)
+    private String overlayAudienceSponsorName;
+
     /** Main overlay scale for 16:9 capture (e.g. 92 = slightly smaller for YouTube) */
     @Column(name = "overlay_main_scale_percent")
     @Builder.Default

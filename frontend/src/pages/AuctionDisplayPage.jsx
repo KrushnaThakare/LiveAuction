@@ -34,6 +34,7 @@ import { useAudienceDisplayShortcuts } from '../hooks/useAudienceDisplayShortcut
 import AudienceDisplayRouter from '../components/audience/AudienceDisplayRouter';
 import AudienceInlineVerdictEffects from '../components/audience/AudienceInlineVerdictEffects';
 import { resolveAudienceLayoutId } from '../utils/audienceDisplayLayouts';
+import { getGavelThemeForConfig } from '../utils/audienceThemePresets';
 
 const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const FALLBACK_DETAIL_SLOT = { label: 'Detail', value: '—' };
@@ -88,7 +89,7 @@ export default function AuctionDisplayPage() {
   const [params] = useSearchParams();
   const tid = params.get('tournamentId');
   const token = params.get('token');
-  const sponsor = params.get('sponsor') || 'Premium Auction Arena';
+  const sponsorParam = params.get('sponsor');
   const [audienceMode, setAudienceMode] = useState('audience');
   const [squadTeamIndex, setSquadTeamIndex] = useState(0);
   const { data, config, connected, transport, refreshSnapshot } = useOverlayRealtime(tid, token, {
@@ -286,6 +287,10 @@ export default function AuctionDisplayPage() {
   const namePlate = splitNameForPlate(player?.name);
   const audienceLayout = resolveAudienceLayoutId(config);
   const layoutShellClass = styles[`layout_${audienceLayout.replace(/-/g, '_')}`] || '';
+  const resultLayerThemeClass = styles[`resultLayer_${audienceLayout.replace(/-/g, '_')}`] || '';
+  const sponsorName = sponsorParam || config?.overlayAudienceSponsorName || 'Premium Auction Arena';
+  const sponsorImageUrl = config?.overlayAudienceSponsorImageUrl || '';
+  const gavelTheme = getGavelThemeForConfig(config);
 
   return (
     <main
@@ -320,7 +325,8 @@ export default function AuctionDisplayPage() {
         <AudienceDisplayRouter
           config={config}
           title={title}
-          sponsor={sponsor}
+          sponsor={sponsorName}
+          sponsorImageUrl={sponsorImageUrl}
           logoSrc={logoSrc}
           transport={transport}
           connected={connected}
@@ -345,9 +351,9 @@ export default function AuctionDisplayPage() {
       </div>
 
       {showResultLayer && (
-        <section className={styles.resultLayer}>
+        <section className={`${styles.resultLayer} ${resultLayerThemeClass}`}>
           <div className={`${styles.resultBursts} ${status === 'UNSOLD' ? styles.unsoldBursts : ''}`} />
-          <div className={styles.resultCard}>
+          <div className={`${styles.resultCard} ${resultLayerThemeClass ? styles.resultCardThemed : ''}`}>
             <div className={styles.resultKicker}>Auction Result</div>
             <div className={styles.resultTitle}>{status}</div>
             <div className={styles.resultPlayer}>{player?.name || 'Player'}</div>
@@ -389,6 +395,7 @@ export default function AuctionDisplayPage() {
           teamLogo={soldOverlay.teamLogo}
           amount={soldOverlay.amount}
           squadPick={soldOverlay.squadPick}
+          gavelTheme={gavelTheme}
           duration={soldOverlay.verdict === 'SOLD' ? GAVEL_SOLD_MS : GAVEL_UNSOLD_MS}
           onComplete={soldOverlay.verdict === 'SOLD' ? handleGavelComplete : dismissOverlay}
         />

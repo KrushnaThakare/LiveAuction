@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f1018"/>
+      <stop offset="45%" stop-color="#2a0a12"/>
+      <stop offset="100%" stop-color="#120408"/>
+    </linearGradient>
+    <pattern id="streaks" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <rect width="120" height="120" fill="transparent"/>
+      <line x1="0" y1="0" x2="0" y2="120" stroke="rgba(255,255,255,0.045)" stroke-width="2"/>
+      <line x1="40" y1="0" x2="40" y2="120" stroke="rgba(201,162,39,0.06)" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#streaks)"/>
+  <ellipse cx="280" cy="180" rx="420" ry="280" fill="rgba(201,162,39,0.08)"/>
+</svg>
