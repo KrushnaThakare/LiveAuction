@@ -42,7 +42,14 @@ public class OverlayPushService {
         pushSnapshotPayload(tournamentId, auction, true, true);
     }
 
-    /** Live auction conductor actions — always fan out to studio/audience WebSocket. */
+    /**
+     * Live auction conductor actions — synchronous so remote overlay viewers receive
+     * the frame before the conductor HTTP response finishes (same path as mobile/OBS).
+     */
+    public void pushLiveAuctionStateNow(Long tournamentId, AuctionStateResponse auction) {
+        pushStudioSnapshotPayload(tournamentId, auction, false, false);
+    }
+
     @Async("overlayPushExecutor")
     public void pushLiveAuctionState(Long tournamentId, AuctionStateResponse auction) {
         pushStudioSnapshotPayload(tournamentId, auction, false, false);
@@ -54,6 +61,10 @@ public class OverlayPushService {
     }
 
     /** Live bid updates skip pool counts; terminal auction actions include them. */
+    public void pushLiveAuctionStateWithPoolNow(Long tournamentId, AuctionStateResponse auction) {
+        pushStudioSnapshotPayload(tournamentId, auction, false, true);
+    }
+
     @Async("overlayPushExecutor")
     public void pushLiveAuctionStateWithPool(Long tournamentId, AuctionStateResponse auction) {
         pushStudioSnapshotPayload(tournamentId, auction, false, true);
