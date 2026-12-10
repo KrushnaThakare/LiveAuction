@@ -5,14 +5,23 @@ const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').r
 const WS_BASE = API_BASE.replace(/^http/i, 'ws');
 
 import { shouldAcceptAuctionUpdate } from '../utils/overlayAuctionSync';
+import {
+  publishSharedSnapshot,
+  subscribeSharedSnapshots,
+  withSnapshotHttpLock,
+} from '../utils/overlaySnapshotCoord';
 
 const POLL_MS_DISCONNECTED = 1500;
 const SUMMARY_REFRESH_MS = 12000;
 const SQUAD_REFRESH_MS = 20000;
 const WS_STALE_MS = 45000;
-/** Remote phones/OBS: poll if WebSocket is up but no overlay payload arrived recently */
-const STUDIO_CATCHUP_GRACE_MS = 3000;
-const STUDIO_CATCHUP_POLL_MS = 2000;
+/** Remote: poll if WebSocket is up but no overlay payload arrived recently */
+const STUDIO_CATCHUP_GRACE_MS = 5000;
+const STUDIO_CATCHUP_POLL_MS = 4000;
+/** Same PC as Live Auction tab — BroadcastChannel is authoritative; skip HTTP pile-up */
+const STUDIO_LOCAL_BC_QUIET_MS = 12000;
+const COORD_HTTP_SOURCES = new Set(['studio-catchup', 'poll-snapshot', 'ws-connected-sync']);
+const LIGHT_HTTP_SOURCES = new Set(['studio-catchup', 'poll-snapshot', 'ws-connected-sync']);
 
 function buildFrame(command, headers = {}, body = '') {
   const headerLines = Object.entries(headers).map(([key, value]) => `${key}:${value}`).join('\n');
@@ -95,6 +104,7 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
   const snapshotInFlightRef = useRef(false);
   const lastWsMessageAtRef = useRef(0);
   const lastOverlaySnapshotAtRef = useRef(0);
+  const lastLocalBroadcastAtRef = useRef(0);
   const refreshSnapshotImplRef = useRef(async () => {});
   const timersRef = useRef({
     poll: null,
@@ -235,16 +245,21 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       });
     };
 
-    const fetchSnapshot = async (source, withPlayers = false) => {
-      if (snapshotInFlightRef.current || stoppedRef.current) return;
+    const runSnapshotHttp = async (source, withPlayers = false) => {
       snapshotInFlightRef.current = true;
       try {
+        const light = studioOverlay && LIGHT_HTTP_SOURCES.has(source) && !withPlayers;
         const snapshotRes = await overlayApi.getSnapshot(tournamentId, token, {
           includePlayers: withPlayers,
           studio: studioOverlay,
+          light,
         });
+        const body = snapshotRes.data.data;
         if (!stoppedRef.current) {
-          mergeSnapshot(snapshotRes.data.data, source);
+          mergeSnapshot(body, source);
+          if (studioOverlay && COORD_HTTP_SOURCES.has(source)) {
+            publishSharedSnapshot(tournamentId, body, source);
+          }
         }
       } catch (e) {
         if (!stoppedRef.current) setError(e);
@@ -252,6 +267,25 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
         snapshotInFlightRef.current = false;
       }
     };
+
+    const fetchSnapshot = async (source, withPlayers = false) => {
+      if (snapshotInFlightRef.current || stoppedRef.current) return;
+      const useCoord = studioOverlay && COORD_HTTP_SOURCES.has(source);
+      if (useCoord) {
+        const ran = await withSnapshotHttpLock(tournamentId, () => runSnapshotHttp(source, withPlayers));
+        if (ran === null) {
+          if (debugRef.current) logTransport('http-skipped', `(peer tab snapshot ${source})`);
+        }
+        return;
+      }
+      await runSnapshotHttp(source, withPlayers);
+    };
+
+    const unsubShare = subscribeSharedSnapshots((msg) => {
+      if (String(msg.tournamentId) !== String(tournamentId) || stoppedRef.current) return;
+      if (msg.at && (Date.now() - msg.at) > 8000) return;
+      mergeSnapshot(msg.snapshot, msg.source ? `shared-${msg.source}` : 'shared-snapshot');
+    });
 
     const isSocketOpen = () => wsRef.current?.readyState === WebSocket.OPEN;
 
@@ -274,8 +308,10 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       if (studioOverlay) {
         timersRef.current.studioCatchup = setInterval(() => {
           if (stoppedRef.current) return;
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
           if (!isSocketOpen()) return;
           if (snapshotInFlightRef.current) return;
+          if (Date.now() - lastLocalBroadcastAtRef.current < STUDIO_LOCAL_BC_QUIET_MS) return;
           if (Date.now() - lastOverlaySnapshotAtRef.current < STUDIO_CATCHUP_GRACE_MS) return;
           fetchSnapshot('studio-catchup', false);
         }, STUDIO_CATCHUP_POLL_MS);
@@ -332,7 +368,9 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
               id: `overlay-${tournamentId}`,
               destination: `/topic/overlay/${tournamentId}/snapshot`,
             }));
-            fetchSnapshot('ws-connected-sync', false);
+            if (Date.now() - lastOverlaySnapshotAtRef.current > 2500) {
+              fetchSnapshot('ws-connected-sync', false);
+            }
           }
           if (frame.command === 'MESSAGE' && frame.body) {
             try {
@@ -410,6 +448,7 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
     return () => {
       stoppedRef.current = true;
       connectedRef.current = false;
+      unsubShare();
       clearTimers();
       closeWebSocket();
     };
@@ -420,10 +459,11 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
 
     const applyAuctionUpdate = (payload) => {
       if (String(payload?.tournamentId) !== String(tournamentId) || !payload?.auction) return;
+      lastLocalBroadcastAtRef.current = Date.now();
       if (payload.auction.status === 'ACTIVE') {
         freshLocalAuctionRef.current = {
           auction: payload.auction,
-          until: Date.now() + 3000,
+          until: Date.now() + 5000,
         };
       } else {
         freshLocalAuctionRef.current = null;
