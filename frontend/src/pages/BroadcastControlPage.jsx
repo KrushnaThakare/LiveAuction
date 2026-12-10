@@ -228,12 +228,6 @@ export default function BroadcastControlPage() {
             <ToggleRow label="Cinematic intro (Audience)" checked={!!settings.overlayShowCinematicIntro} onChange={e => setSettings(s => ({ ...s, overlayShowCinematicIntro: e.target.checked }))} />
             <ToggleRow label="Squad formation animation" checked={!!settings.overlayShowSquadFormation} onChange={e => setSettings(s => ({ ...s, overlayShowSquadFormation: e.target.checked }))} />
             <ToggleRow label="Record-break animation" checked={settings.overlayShowRecordBreak !== false} onChange={e => setSettings(s => ({ ...s, overlayShowRecordBreak: e.target.checked }))} />
-            <ToggleRow
-              label="Audience gavel &amp; sold screen"
-              hint="Off: keep sold/unsold on the layout with sparkle (sold) or red flash (unsold). Auction logic unchanged."
-              checked={settings.overlayShowAudienceGavel !== false}
-              onChange={e => setSettings(s => ({ ...s, overlayShowAudienceGavel: e.target.checked }))}
-            />
           </div>
           {settings.overlayShowMainPlayerIntro !== false && (
             <label className="block mt-3 text-sm">
