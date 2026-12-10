@@ -78,7 +78,6 @@
 
 .name {
   margin: 0;
-  font-family: var(--main-font-player, inherit);
   font-size: clamp(16px, 1.6vw, 26px);
   font-weight: 1000;
   text-transform: uppercase;
@@ -108,16 +107,10 @@
 }
 
 .kicker {
-  font-family: var(--main-font-label, inherit);
   font-size: clamp(8px, 0.62vw, 10px);
   font-weight: 900;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.5);
-}
-
-.amount,
-.bidAmount {
-  font-family: var(--main-font-bid, inherit);
 }
 
 .amount {
@@ -171,7 +164,6 @@
 }
 
 .teamName {
-  font-family: var(--main-font-team, inherit);
   font-size: clamp(16px, 1.5vw, 24px);
   font-weight: 1000;
   text-transform: uppercase;
@@ -180,7 +172,6 @@
 
 .verdictWord {
   display: block;
-  font-family: var(--main-font-verdict, inherit);
   font-size: clamp(1.45rem, 2.6vw, 2.35rem);
   font-weight: 1000;
   letter-spacing: 0.1em;

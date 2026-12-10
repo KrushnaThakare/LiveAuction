@@ -252,14 +252,6 @@ public class Tournament {
     @Column(name = "overlay_audience_name_block_accent", length = 32)
     private String overlayAudienceNameBlockAccent;
 
-    /** JSON map of audience text zones → font preset id */
-    @Column(name = "overlay_audience_font_zones", columnDefinition = "TEXT")
-    private String overlayAudienceFontZones;
-
-    /** JSON map of main overlay text zones → font preset id */
-    @Column(name = "overlay_main_font_zones", columnDefinition = "TEXT")
-    private String overlayMainFontZones;
-
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

@@ -125,8 +125,6 @@ public class OverlayController {
                 .overlayAudienceMutedColor(t.getOverlayAudienceMutedColor())
                 .overlayAudienceNameBlockBg(t.getOverlayAudienceNameBlockBg())
                 .overlayAudienceNameBlockAccent(t.getOverlayAudienceNameBlockAccent())
-                .overlayAudienceFontZones(t.getOverlayAudienceFontZones())
-                .overlayMainFontZones(t.getOverlayMainFontZones())
                 .build();
     }
 

@@ -1,11 +1,16 @@
 import { resolveUrl } from './resolveUrl';
-import {
-  overlayFontFamily,
-  audienceTypographyVars,
-  mainTypographyVars,
-} from './overlayTypography';
 
-export { overlayFontFamily };
+/** IPL / sportscast-style presets for Audience + Main overlay. */
+export function overlayFontFamily(fontKey) {
+  switch (String(fontKey || 'sport').toLowerCase()) {
+    case 'broadcast':
+      return '"Oswald", "Arial Narrow", sans-serif';
+    case 'tech':
+      return '"Orbitron", "Rajdhani", ui-monospace, monospace';
+    default:
+      return 'Inter, Rajdhani, "Arial Black", system-ui, sans-serif';
+  }
+}
 
 function audienceColor(config, key, fallback) {
   const raw = config?.[key];
@@ -18,7 +23,6 @@ export function audienceDisplayStyle(config, options = {}) {
   const base = overlayDisplayStyle(config, options);
   return {
     ...base,
-    ...audienceTypographyVars(config),
     '--audience-text': audienceColor(config, 'overlayAudienceTextColor', '#ffffff'),
     '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', '#ffc72c'),
     '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', '#00d26a'),
@@ -34,9 +38,8 @@ export function audienceDisplayStyle(config, options = {}) {
 
 export function overlayDisplayStyle(config, options = {}) {
   const { includeBackground = false } = options;
-  const globalFont = config?.overlayDisplayFont || 'sport';
   const style = {
-    fontFamily: overlayFontFamily(globalFont),
+    fontFamily: overlayFontFamily(config?.overlayDisplayFont),
   };
   if (includeBackground && config?.overlayAudienceBackgroundUrl) {
     const url = resolveUrl(config.overlayAudienceBackgroundUrl);
@@ -52,7 +55,6 @@ export function overlayDisplayStyle(config, options = {}) {
 
 /** Scale inside a 100vw×100vh clip so OBS/YouTube does not scroll off-screen. */
 export function mainOverlayViewportStyle(config) {
-  const globalFont = config?.overlayDisplayFont || 'sport';
   return {
     width: '100vw',
     height: '100vh',
@@ -60,8 +62,7 @@ export function mainOverlayViewportStyle(config) {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'flex-start',
-    fontFamily: overlayFontFamily(globalFont),
-    ...mainTypographyVars(config),
+    fontFamily: overlayFontFamily(config?.overlayDisplayFont),
   };
 }
 
