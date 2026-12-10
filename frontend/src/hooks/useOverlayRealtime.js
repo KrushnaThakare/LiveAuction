@@ -4,23 +4,12 @@ import { overlayApi } from '../api/overlay';
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/api\/?$/, '');
 const WS_BASE = API_BASE.replace(/^http/i, 'ws');
 
+import { shouldAcceptAuctionUpdate } from '../utils/overlayAuctionSync';
+
 const POLL_MS_DISCONNECTED = 1500;
 const SUMMARY_REFRESH_MS = 12000;
 const SQUAD_REFRESH_MS = 20000;
 const WS_STALE_MS = 45000;
-
-function getBidRevision(auction) {
-  const revision = Number(auction?.bidRevision);
-  return Number.isFinite(revision) ? revision : null;
-}
-
-function isOlderAuctionUpdate(currentAuction, incomingAuction) {
-  if (!currentAuction || !incomingAuction) return false;
-  if (String(currentAuction.sessionId || '') !== String(incomingAuction.sessionId || '')) return false;
-  const currentRevision = getBidRevision(currentAuction);
-  const incomingRevision = getBidRevision(incomingAuction);
-  return currentRevision != null && incomingRevision != null && incomingRevision < currentRevision;
-}
 
 function buildFrame(command, headers = {}, body = '') {
   const headerLines = Object.entries(headers).map(([key, value]) => `${key}:${value}`).join('\n');
@@ -184,12 +173,13 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
         const fresh = freshLocalAuctionRef.current;
         const incomingAuction = snapshot?.auction;
         const currentAuction = current?.auction;
-        if (isOlderAuctionUpdate(currentAuction, incomingAuction)) {
+        if (!shouldAcceptAuctionUpdate(currentAuction, incomingAuction)) {
           logUpdate(source, incomingAuction, 'reject-stale');
           return {
             ...(current || {}),
             ...snapshot,
             auction: currentAuction,
+            playerPool: snapshot.playerPool ?? current?.playerPool,
             teams: mergeTeams(current?.teams, snapshot.teams),
           };
         }
@@ -220,6 +210,7 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
           ...current,
           ...snapshot,
           auction: incomingAuction ?? current?.auction,
+          playerPool: snapshot.playerPool ?? current?.playerPool,
           teams: mergedTeams.length ? mergedTeams : (current?.teams || []),
         };
       });
@@ -256,7 +247,7 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       timersRef.current.summary = setInterval(() => {
         if (stoppedRef.current) return;
         if (isSocketOpen()) {
-          fetchSnapshot('summary-refresh', includePlayers);
+          fetchSnapshot('summary-refresh', false);
         }
       }, SUMMARY_REFRESH_MS);
 
@@ -399,11 +390,25 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       } else {
         freshLocalAuctionRef.current = null;
       }
-      setData(current => ({
-        ...(current || {}),
-        auction: payload.auction,
-        teams: mergeTeams(current?.teams, payload.teams),
-      }));
+      setData((current) => {
+        const currentAuction = current?.auction;
+        const incomingAuction = payload.auction;
+        if (!shouldAcceptAuctionUpdate(currentAuction, incomingAuction)) {
+          if (debugRef.current) {
+            console.log('[overlay-sync] reject local-broadcast', {
+              sessionId: incomingAuction?.sessionId,
+              bidRevision: incomingAuction?.bidRevision,
+              status: incomingAuction?.status,
+            });
+          }
+          return current;
+        }
+        return {
+          ...(current || {}),
+          auction: incomingAuction,
+          teams: mergeTeams(current?.teams, payload.teams),
+        };
+      });
       if (debugRef.current) {
         console.log('[overlay-sync] accept local-broadcast', {
           sessionId: payload.auction?.sessionId,

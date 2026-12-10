@@ -188,10 +188,7 @@ export default function AuctionDisplayPage() {
       inlineVerdictHandledRef.current = null;
       return;
     }
-    if (!soldOverlay) {
-      setInlineVerdictFx(null);
-      return;
-    }
+    if (!soldOverlay) return;
     setInlineVerdictFx({ key: soldOverlay.sessionKey, type: soldOverlay.verdict });
     if (inlineVerdictHandledRef.current === soldOverlay.sessionKey) return;
     inlineVerdictHandledRef.current = soldOverlay.sessionKey;
