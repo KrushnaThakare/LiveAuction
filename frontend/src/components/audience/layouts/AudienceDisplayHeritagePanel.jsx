@@ -1,15 +1,8 @@
 import { resolveUrl } from '../../../utils/resolveUrl';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
 import AudiencePlayerPhoto from '../AudiencePlayerPhoto';
-import AudienceVerdictPanel from '../AudienceVerdictPanel';
 import { getRoleShortLabel } from '../../../utils/formatters';
-import {
-  audienceDetailValue,
-  audiencePoolStats,
-  connectionKicker,
-  formatAudienceMoney,
-  leadingTeamMaxBid,
-} from '../../../utils/audienceDisplayShared';
+import { audiencePoolStats, connectionKicker, formatAudienceMoney, leadingTeamMaxBid } from '../../../utils/audienceDisplayShared';
 import s from './AudienceDisplayHeritagePanel.module.css';
 
 export default function AudienceDisplayHeritagePanel({
@@ -22,16 +15,12 @@ export default function AudienceDisplayHeritagePanel({
   team,
   config,
   players,
-  playerPool,
   bidPopToken,
   categorySlot,
   ageSlot,
-  status,
-  money,
 }) {
-  const pool = audiencePoolStats(players, playerPool);
+  const pool = audiencePoolStats(players);
   const maxBid = leadingTeamMaxBid(team, auction, config);
-  const showVerdict = status === 'SOLD' || status === 'UNSOLD';
 
   return (
     <div className={s.root}>
@@ -52,68 +41,46 @@ export default function AudienceDisplayHeritagePanel({
             <tbody>
               <tr>
                 <th>Speciality</th>
-                <td>Role: {getRoleShortLabel(player?.role, config?.playerRoles)}</td>
+                <td>{getRoleShortLabel(player?.role, config?.playerRoles)}</td>
               </tr>
               <tr>
-                <th>Grade / category</th>
-                <td>{audienceDetailValue(categorySlot, 'Grade')}</td>
+                <th>Grade</th>
+                <td>{categorySlot?.value}</td>
               </tr>
               <tr>
                 <th>{ageSlot?.label || 'Age'}</th>
-                <td>{audienceDetailValue(ageSlot, 'Age')}</td>
+                <td>{ageSlot?.value}</td>
               </tr>
               <tr>
-                <th>Base price</th>
-                <td>{money(player?.basePrice)}</td>
+                <th>Base</th>
+                <td>{formatAudienceMoney(player?.basePrice, { compact: true })}</td>
               </tr>
             </tbody>
           </table>
-
-          {showVerdict ? (
-            <AudienceVerdictPanel
-              status={status}
-              playerName={player?.name}
-              teamName={auction?.highestBidderTeamName || team?.name}
-              teamLogoUrl={team?.logoUrl}
-              amount={auction?.currentBid}
-              formatAmount={money}
-            />
-          ) : (
-            <div className={s.poolRow}>
-              <span><strong>{pool.sold}</strong> Sold</span>
-              <span><strong>{pool.unsold}</strong> Unsold</span>
-              <span><strong>{pool.available}</strong> Available</span>
-            </div>
-          )}
+          <div className={s.poolRow}>
+            <span><strong>{pool.sold}</strong> Sold</span>
+            <span><strong>{pool.unsold}</strong> Unsold</span>
+            <span><strong>{pool.available}</strong> Available</span>
+          </div>
         </div>
 
         <div className={s.bidCol}>
           <div className={s.bidCircle}>
             <span className={s.bidCircleLabel}>Current bid</span>
-            <div className={s.bidCircleAmtWrap}>
-              <BidAmountDisplay
-                className={s.bidCircleAmt}
-                amount={auction?.currentBid}
-                formatAmount={money}
-                popToken={bidPopToken}
-                align="center"
-              />
-            </div>
+            <BidAmountDisplay
+              className={s.bidCircleAmt}
+              amount={auction?.currentBid}
+              formatAmount={(v) => formatAudienceMoney(v, { compact: true })}
+              popToken={bidPopToken}
+            />
           </div>
-
-          <div className={s.teamBlock}>
-            {team?.logoUrl ? (
-              <img className={s.teamLogo} src={resolveUrl(team.logoUrl)} alt="" />
-            ) : (
-              <div className={s.teamLogoFb}>{(auction?.highestBidderTeamName || 'T')[0]}</div>
-            )}
-            <div className={s.teamName}>{auction?.highestBidderTeamName || 'Awaiting bid'}</div>
-          </div>
-
+          {team?.logoUrl ? (
+            <img className={s.teamLogo} src={resolveUrl(team.logoUrl)} alt="" />
+          ) : null}
+          <div className={s.teamName}>{auction?.highestBidderTeamName || 'Awaiting bid'}</div>
           {maxBid && (
             <div className={s.maxBid}>
-              <span>Max bid</span>
-              <strong>{maxBid.squadFull ? 'Squad full' : formatAudienceMoney(maxBid.maxBid)}</strong>
+              Max bid: {maxBid.squadFull ? 'Squad full' : formatAudienceMoney(maxBid.maxBid, { compact: true })}
             </div>
           )}
           <div className={s.sync}>{connectionKicker(transport, connected)}</div>

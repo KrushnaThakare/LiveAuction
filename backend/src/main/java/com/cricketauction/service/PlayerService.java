@@ -415,12 +415,4 @@ public class PlayerService {
         }
         return result;
     }
-
-    public Map<String, Long> auctionPoolCounts(Long tournamentId) {
-        Map<String, Long> counts = new LinkedHashMap<>();
-        counts.put("sold", playerRepository.countByTournamentIdAndStatus(tournamentId, Player.PlayerStatus.SOLD));
-        counts.put("unsold", playerRepository.countByTournamentIdAndStatus(tournamentId, Player.PlayerStatus.UNSOLD));
-        counts.put("available", playerRepository.countByTournamentIdAndStatus(tournamentId, Player.PlayerStatus.AVAILABLE));
-        return counts;
-    }
 }
