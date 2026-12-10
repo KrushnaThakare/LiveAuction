@@ -48,6 +48,10 @@
   background: linear-gradient(135deg, #0b1020, #1e3a5f);
 }
 
+.thumbArena {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 199, 44, 0.35), transparent 55%), #060a14;
+}
+
 .thumbHeritage {
   background: linear-gradient(90deg, #3f1018 0%, #3f1018 35%, #1a0a0e 35%), repeating-linear-gradient(-12deg, transparent, transparent 8px, rgba(255,255,255,0.04) 8px, rgba(255,255,255,0.04) 9px);
 }

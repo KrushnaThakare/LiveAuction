@@ -275,7 +275,6 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
         timersRef.current.studioCatchup = setInterval(() => {
           if (stoppedRef.current) return;
           if (!isSocketOpen()) return;
-          if (snapshotInFlightRef.current) return;
           if (Date.now() - lastOverlaySnapshotAtRef.current < STUDIO_CATCHUP_GRACE_MS) return;
           fetchSnapshot('studio-catchup', false);
         }, STUDIO_CATCHUP_POLL_MS);
