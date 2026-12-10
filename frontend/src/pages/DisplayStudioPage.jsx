@@ -27,7 +27,6 @@ import {
   applyMainOverlayDefaults,
   defaultMainOverlayFieldsState,
 } from '../utils/displayStudioDefaults';
-import { audienceThemeColorPatch } from '../utils/audienceThemePresets';
 
 const AUDIENCE_COLOR_EXTRA_ROWS = [
   ['overlayAudienceNameBlockAccent', 'Player name accent (last word)', '#ff8c1a'],
@@ -66,7 +65,6 @@ export default function DisplayStudioPage() {
   const [audienceFontZones, setAudienceFontZones] = useState(() => parseFontZones());
   const [mainFontZones, setMainFontZones] = useState(() => parseFontZones());
   const audienceBgInputRef = useRef(null);
-  const sponsorLockupInputRef = useRef(null);
   const logoInputRef = useRef(null);
   const base = window.location.origin;
   const tokenQ = settings?.tokenEnabled && settings?.overlaySecretToken
@@ -166,9 +164,6 @@ export default function DisplayStudioPage() {
           </div>
           <div>
             <p className="text-xs font-semibold mb-2">Audience background image</p>
-            <p className="text-xs mb-2" style={{ color: 'var(--color-text-secondary)' }}>
-              Leave empty to use each layout&apos;s built-in stadium / pattern art. Upload replaces it.
-            </p>
             <input ref={audienceBgInputRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
@@ -177,65 +172,7 @@ export default function DisplayStudioPage() {
               toast.success('Background uploaded');
               e.target.value = '';
             }} />
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn-secondary text-xs" onClick={() => audienceBgInputRef.current?.click()}>Upload background</button>
-              <button
-                type="button"
-                className="btn-secondary text-xs"
-                onClick={() => {
-                  setSettings((s) => ({ ...s, overlayAudienceBackgroundUrl: '' }));
-                  toast.success('Using theme background art — Save studio to apply');
-                }}
-              >
-                Use theme background
-              </button>
-            </div>
-          </div>
-          <div className="sm:col-span-2 grid sm:grid-cols-2 gap-4 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
-            <div>
-              <p className="text-xs font-semibold mb-2">Main sponsor lockup (image)</p>
-              {settings.overlayAudienceSponsorImageUrl ? (
-                <img
-                  src={resolveUrl(settings.overlayAudienceSponsorImageUrl)}
-                  alt=""
-                  className="h-14 max-w-xs object-contain mb-2 rounded-lg"
-                  style={{ background: 'var(--color-surface-2)' }}
-                />
-              ) : null}
-              <input ref={sponsorLockupInputRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                const res = await broadcastApi.uploadAudienceSponsorLockup(tid, f);
-                setSettings((s) => ({ ...s, overlayAudienceSponsorImageUrl: res.data.data }));
-                toast.success('Sponsor lockup uploaded');
-                e.target.value = '';
-              }} />
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn-secondary text-xs" onClick={() => sponsorLockupInputRef.current?.click()}>Upload sponsor image</button>
-                <button
-                  type="button"
-                  className="btn-secondary text-xs"
-                  onClick={() => {
-                    setSettings((s) => ({ ...s, overlayAudienceSponsorImageUrl: '' }));
-                    toast.success('Sponsor image cleared — text label used');
-                  }}
-                >
-                  Remove image
-                </button>
-              </div>
-            </div>
-            <label className="block">
-              <p className="text-xs font-semibold mb-2">Sponsor name (text fallback)</p>
-              <input
-                className="input text-sm"
-                placeholder="Premium Auction Arena"
-                value={settings.overlayAudienceSponsorName || ''}
-                onChange={(e) => setSettings((s) => ({ ...s, overlayAudienceSponsorName: e.target.value }))}
-              />
-              <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Audience URL <code className="text-[0.7rem]">?sponsor=</code> still overrides during a show.
-              </p>
-            </label>
+            <button type="button" className="btn-secondary text-xs" onClick={() => audienceBgInputRef.current?.click()}>Upload background</button>
           </div>
         </div>
         <div className="pt-2 border-t space-y-3" style={{ borderColor: 'var(--color-border)' }}>
@@ -304,11 +241,6 @@ export default function DisplayStudioPage() {
       <AudienceDisplayLayoutSection
         selected={settings.overlayAudienceLayout || 'classic'}
         onSelect={(id) => setSettings((s) => ({ ...s, overlayAudienceLayout: id }))}
-        onApplyThemeColors={() => {
-          const id = settings.overlayAudienceLayout || 'classic';
-          setSettings((s) => ({ ...s, ...audienceThemeColorPatch(id) }));
-          toast.success(`Applied ${id} colour preset — Save studio to apply`);
-        }}
       />
 
       <PlayerIntroStudioSection

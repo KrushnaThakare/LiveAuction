@@ -4,13 +4,11 @@ import { resolveUrl } from '../../../utils/resolveUrl';
 import { playerIdLabel } from '../../../utils/playerSearch';
 import { getRoleShortLabel } from '../../../utils/formatters';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
-import AudienceSponsorLockup from '../AudienceSponsorLockup';
 import styles from '../../../pages/AuctionDisplay.module.css';
 
 export default function AudienceDisplayClassic({
   title,
   sponsor,
-  sponsorImageUrl,
   logoSrc,
   transport,
   connected,
@@ -44,13 +42,7 @@ export default function AudienceDisplayClassic({
             <div className={styles.title}>{title}</div>
           </div>
         </div>
-        <AudienceSponsorLockup
-          className={styles.sponsor}
-          variant="classic"
-          sponsorName={sponsor}
-          sponsorImageUrl={sponsorImageUrl}
-          tag=""
-        />
+        <div className={styles.sponsor}>{sponsor}</div>
       </header>
 
       <section className={styles.mainGrid}>

@@ -92,8 +92,6 @@ public class OverlayController {
                 .publicViewShowUnsold(t.getPublicViewShowUnsold())
                 .publicViewShowRemaining(t.getPublicViewShowRemaining())
                 .overlayAudienceBackgroundUrl(t.getOverlayAudienceBackgroundUrl())
-                .overlayAudienceSponsorImageUrl(t.getOverlayAudienceSponsorImageUrl())
-                .overlayAudienceSponsorName(t.getOverlayAudienceSponsorName())
                 .overlayMainScalePercent(t.getOverlayMainScalePercent() != null ? t.getOverlayMainScalePercent() : 94)
                 .overlayDisplayFont(t.getOverlayDisplayFont() != null ? t.getOverlayDisplayFont() : "sport")
                 .overlayMainLayout(t.getOverlayMainLayout() != null ? t.getOverlayMainLayout() : "classic")

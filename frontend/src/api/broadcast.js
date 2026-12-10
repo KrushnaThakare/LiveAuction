@@ -16,11 +16,4 @@ export const broadcastApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
-  uploadAudienceSponsorLockup: (tid, file) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    return api.post(`/tournaments/${tid}/broadcast/audience-sponsor-lockup`, fd, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
 };

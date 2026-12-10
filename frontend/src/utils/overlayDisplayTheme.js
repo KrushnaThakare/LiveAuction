@@ -4,11 +4,6 @@ import {
   audienceTypographyVars,
   mainTypographyVars,
 } from './overlayTypography';
-import {
-  getAudienceThemePreset,
-  audienceThemeBackgroundStyle,
-  resolveAudienceThemeId,
-} from './audienceThemePresets';
 
 export { overlayFontFamily };
 
@@ -18,27 +13,21 @@ function audienceColor(config, key, fallback) {
   return raw.trim();
 }
 
-function presetColors(config) {
-  return getAudienceThemePreset(resolveAudienceThemeId(config)).colors;
-}
-
 /** Audience display: background + CSS variables for typography. */
 export function audienceDisplayStyle(config, options = {}) {
-  const preset = presetColors(config);
   const base = overlayDisplayStyle(config, options);
   return {
     ...base,
     ...audienceTypographyVars(config),
-    '--audience-text': audienceColor(config, 'overlayAudienceTextColor', preset.overlayAudienceTextColor),
-    '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', preset.overlayAudienceAccentColor),
-    '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', preset.overlayAudienceBidColor),
-    '--audience-muted': audienceColor(config, 'overlayAudienceMutedColor', preset.overlayAudienceMutedColor),
-    '--audience-name-block-bg': audienceColor(config, 'overlayAudienceNameBlockBg', preset.overlayAudienceNameBlockBg),
+    '--audience-text': audienceColor(config, 'overlayAudienceTextColor', '#ffffff'),
+    '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', '#ffc72c'),
+    '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', '#00d26a'),
+    '--audience-muted': audienceColor(config, 'overlayAudienceMutedColor', 'rgba(255,255,255,0.62)'),
+    '--audience-name-block-bg': audienceColor(config, 'overlayAudienceNameBlockBg', '#0a1f47'),
     '--audience-name-block-accent': audienceColor(
       config,
       'overlayAudienceNameBlockAccent',
-      preset.overlayAudienceNameBlockAccent
-        || audienceColor(config, 'overlayAudienceAccentColor', preset.overlayAudienceAccentColor),
+      audienceColor(config, 'overlayAudienceAccentColor', '#ff8c1a'),
     ),
   };
 }
@@ -49,18 +38,13 @@ export function overlayDisplayStyle(config, options = {}) {
   const style = {
     fontFamily: overlayFontFamily(globalFont),
   };
-  if (includeBackground) {
-    const custom = config?.overlayAudienceBackgroundUrl;
-    if (custom) {
-      const url = resolveUrl(custom);
-      if (url) {
-        style.backgroundImage = `url("${url}")`;
-        style.backgroundSize = 'cover';
-        style.backgroundPosition = 'center';
-        style.backgroundRepeat = 'no-repeat';
-      }
-    } else {
-      Object.assign(style, audienceThemeBackgroundStyle(config));
+  if (includeBackground && config?.overlayAudienceBackgroundUrl) {
+    const url = resolveUrl(config.overlayAudienceBackgroundUrl);
+    if (url) {
+      style.backgroundImage = `url("${url}")`;
+      style.backgroundSize = 'cover';
+      style.backgroundPosition = 'center';
+      style.backgroundRepeat = 'no-repeat';
     }
   }
   return style;

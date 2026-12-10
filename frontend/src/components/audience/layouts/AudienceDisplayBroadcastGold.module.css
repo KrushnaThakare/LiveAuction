@@ -67,12 +67,6 @@
   text-transform: uppercase;
 }
 
-.sponsorBox img {
-  max-height: 40px;
-  max-width: 200px;
-  object-fit: contain;
-}
-
 .bidHero {
   text-align: center;
   padding: clamp(14px, 1.8vw, 24px) 16px;
