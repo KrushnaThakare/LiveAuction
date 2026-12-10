@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { overlayApi } from '../api/overlay';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/api\/?$/, '');
@@ -76,7 +76,6 @@ function mergeTeams(currentTeams = [], incomingTeams = []) {
 
 export function useOverlayRealtime(tournamentId, token, options = {}) {
   const includePlayers = Boolean(options.includePlayers);
-  const squadPolling = options.squadPolling === true;
   const studioOverlay = Boolean(options.studioOverlay);
   const applyOverlayClass = options.applyOverlayClass !== false;
   const [data, setData] = useState(null);
@@ -91,7 +90,6 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
   const wsRef = useRef(null);
   const snapshotInFlightRef = useRef(false);
   const lastWsMessageAtRef = useRef(0);
-  const refreshSnapshotImplRef = useRef(async () => {});
   const timersRef = useRef({
     poll: null,
     summary: null,
@@ -248,14 +246,12 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
 
       timersRef.current.summary = setInterval(() => {
         if (stoppedRef.current) return;
-        const wsFresh = isSocketOpen()
-          && lastWsMessageAtRef.current > 0
-          && (Date.now() - lastWsMessageAtRef.current) < WS_STALE_MS;
-        if (wsFresh) return;
-        fetchSnapshot('summary-refresh', false);
+        if (isSocketOpen()) {
+          fetchSnapshot('summary-refresh', false);
+        }
       }, SUMMARY_REFRESH_MS);
 
-      if (squadPolling) {
+      if (includePlayers) {
         timersRef.current.squad = setInterval(() => {
           if (stoppedRef.current) return;
           if (isSocketOpen()) {
@@ -348,10 +344,6 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       };
     };
 
-    refreshSnapshotImplRef.current = (withPlayers = false, source = 'manual-refresh') => (
-      fetchSnapshot(source, Boolean(withPlayers))
-    );
-
     const bootstrap = async () => {
       setTransportMode('connecting');
       try {
@@ -383,7 +375,7 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
       clearTimers();
       closeWebSocket();
     };
-  }, [tournamentId, token, includePlayers, squadPolling, studioOverlay]);
+  }, [tournamentId, token, includePlayers, studioOverlay]);
 
   useEffect(() => {
     if (!tournamentId) return undefined;
@@ -449,10 +441,5 @@ export function useOverlayRealtime(tournamentId, token, options = {}) {
     };
   }, [tournamentId]);
 
-  const refreshSnapshot = useCallback(
-    (withPlayers = false) => refreshSnapshotImplRef.current(withPlayers),
-    [],
-  );
-
-  return { data, config, connected, transport, error, refreshSnapshot };
+  return { data, config, connected, transport, error };
 }

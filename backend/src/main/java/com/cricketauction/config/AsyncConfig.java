@@ -12,9 +12,9 @@ public class AsyncConfig {
     @Bean(name = "overlayPushExecutor")
     public Executor overlayPushExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(2);
-        executor.setMaxPoolSize(4);
-        executor.setQueueCapacity(200);
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(100);
         executor.setThreadNamePrefix("overlay-push-");
         executor.initialize();
         return executor;
