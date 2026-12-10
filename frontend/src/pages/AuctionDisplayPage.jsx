@@ -91,17 +91,7 @@ export default function AuctionDisplayPage() {
   const sponsor = params.get('sponsor') || 'Premium Auction Arena';
   const [audienceMode, setAudienceMode] = useState('audience');
   const [squadTeamIndex, setSquadTeamIndex] = useState(0);
-  const { data, config, connected, transport, refreshSnapshot } = useOverlayRealtime(tid, token, {
-    includePlayers: false,
-    squadPolling: false,
-    studioOverlay: true,
-  });
-
-  useEffect(() => {
-    if (audienceMode === 'squadBoard' && tid) {
-      refreshSnapshot(true);
-    }
-  }, [audienceMode, refreshSnapshot, tid]);
+  const { data, config, connected, transport } = useOverlayRealtime(tid, token, { includePlayers: true, studioOverlay: true });
   const ceremonyEnabled = config?.overlayShowSquadFormation === true;
   const squadSize = resolveSquadSize(config);
 

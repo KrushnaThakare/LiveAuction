@@ -395,7 +395,7 @@ export default function AuctionPage() {
         const res = await auctionApi.startRandom(activeTournament.id);
         const state = res.data.data;
         setAuctionState(state);
-        publishOverlayAuctionUpdate(activeTournament.id, state, teams);
+        publishOverlayAuctionUpdate(activeTournament.id, state);
         setProposedBid(null);
         setBidKey((k) => k + 1);
         if (state.currentPlayer) {
