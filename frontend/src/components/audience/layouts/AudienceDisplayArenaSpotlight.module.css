@@ -95,11 +95,83 @@
 }
 
 .hero {
+  position: relative;
   flex: 1;
   display: grid;
   place-items: center;
   min-height: 0;
-  padding: 8px 0;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+.spotlightBeam {
+  position: absolute;
+  width: 140%;
+  height: 75%;
+  top: -8%;
+  left: -20%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 100, 0.35) 0%, rgba(255, 199, 44, 0.12) 28%, transparent 62%);
+  pointer-events: none;
+  animation: spotlightPulse 3.5s ease-in-out infinite;
+}
+
+.spotlightRing {
+  position: absolute;
+  width: min(52vmin, 480px);
+  height: min(52vmin, 480px);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 199, 44, 0.2);
+  box-shadow: 0 0 80px rgba(255, 199, 44, 0.15);
+  pointer-events: none;
+}
+
+@keyframes spotlightPulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+.detailChips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: clamp(10px, 0.75vw, 12px);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--audience-text, #fff);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 199, 44, 0.35);
+}
+
+.leadTeam {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.leadLogo,
+.leadLogoFb {
+  width: clamp(48px, 5vw, 72px);
+  height: clamp(48px, 5vw, 72px);
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.leadLogoFb {
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  font-weight: 1000;
+  color: var(--audience-accent, #ffc72c);
 }
 
 .ribbon {
@@ -183,12 +255,13 @@
 }
 
 .ribbonLead {
-  margin-top: 6px;
-  font-size: clamp(14px, 1.2vw, 20px);
-  font-weight: 900;
+  font-size: clamp(16px, 1.5vw, 26px);
+  font-weight: 1000;
   text-transform: uppercase;
   color: var(--audience-text, #fff);
   font-family: var(--audience-font-team, inherit);
+  line-height: 1.1;
+  text-align: left;
 }
 
 .statusStrip {

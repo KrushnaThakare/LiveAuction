@@ -12,10 +12,12 @@ import com.cricketauction.exception.AuctionException;
 import com.cricketauction.service.TeamService;
 import com.cricketauction.service.TournamentService;
 import com.cricketauction.service.PlayerRoleService;
+import com.cricketauction.service.PlayerService;
 import com.cricketauction.util.OverlayDetailFieldsUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Collections;
@@ -28,13 +30,15 @@ public class OverlayController {
     private final TournamentService tournamentService;
     private final PlayerRoleService playerRoleService;
     private final TopSoldCacheService topSoldCacheService;
+    private final PlayerService playerService;
 
-    public OverlayController(AuctionService auctionService, TeamService teamService, TournamentService tournamentService, PlayerRoleService playerRoleService, TopSoldCacheService topSoldCacheService) {
+    public OverlayController(AuctionService auctionService, TeamService teamService, TournamentService tournamentService, PlayerRoleService playerRoleService, TopSoldCacheService topSoldCacheService, PlayerService playerService) {
         this.auctionService = auctionService;
         this.teamService = teamService;
         this.tournamentService = tournamentService;
         this.playerRoleService = playerRoleService;
         this.topSoldCacheService = topSoldCacheService;
+        this.playerService = playerService;
     }
 
     @GetMapping("/{tournamentId}/snapshot")
@@ -49,10 +53,11 @@ public class OverlayController {
         List<TeamResponse> teams = includePlayers
                 ? teamService.getTeamsByTournament(tournamentId)
                 : teamService.getTeamSummariesByTournament(tournamentId);
-        return ResponseEntity.ok(ApiResponse.success(Map.of(
-                "auction", auction,
-                "teams", teams
-        )));
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("auction", auction);
+        payload.put("teams", teams);
+        payload.put("playerPool", playerService.auctionPoolCounts(tournamentId));
+        return ResponseEntity.ok(ApiResponse.success(payload));
     }
 
     @GetMapping("/{tournamentId}/top-sold")

@@ -1,12 +1,20 @@
 import { resolveUrl } from '../../../utils/resolveUrl';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
 import AudiencePlayerPhoto from '../AudiencePlayerPhoto';
+import AudienceVerdictPanel from '../AudienceVerdictPanel';
 import { getRoleShortLabel } from '../../../utils/formatters';
-import { audiencePoolStats, formatAudienceMoney, leadingTeamMaxBid, splitDisplayName } from '../../../utils/audienceDisplayShared';
+import {
+  audienceDetailValue,
+  audiencePoolStats,
+  formatAudienceMoney,
+  leadingTeamMaxBid,
+  splitDisplayName,
+} from '../../../utils/audienceDisplayShared';
 import s from './AudienceDisplayNeonGrid.module.css';
 
 export default function AudienceDisplayNeonGrid({
   sponsor,
+  title,
   logoSrc,
   player,
   auction,
@@ -14,21 +22,27 @@ export default function AudienceDisplayNeonGrid({
   teams,
   config,
   players,
+  playerPool,
   bidPopToken,
   categorySlot,
+  ageSlot,
+  status,
+  money,
 }) {
-  const pool = audiencePoolStats(players);
+  const pool = audiencePoolStats(players, playerPool);
   const names = splitDisplayName(player?.name);
   const maxBid = leadingTeamMaxBid(team, auction, config);
   const bidder = teams?.find(
     (t) => t.id === auction?.highestBidderTeamId || t.name === auction?.highestBidderTeamName,
   ) || team;
+  const showVerdict = status === 'SOLD' || status === 'UNSOLD';
 
   return (
     <div className={s.root}>
       <header className={s.top}>
         <div className={s.brand}>
           {logoSrc ? <img className={s.logo} src={logoSrc} alt="" /> : null}
+          <h2 className={s.eventTitle}>{title}</h2>
         </div>
         <div className={s.sponsor}>
           <span className={s.sponsorTag}>// Main sponsor</span>
@@ -45,23 +59,35 @@ export default function AudienceDisplayNeonGrid({
           {names.first ? <div className={s.firstName}>{names.first}</div> : null}
           <h1 className={s.lastName}>{names.last}</h1>
           <div className={s.pills}>
-            <span className={s.pillHot}>{categorySlot?.value || 'Open'}</span>
-            <span className={s.pill}>Age {player?.age || '—'}</span>
-            <span className={s.pill}>Role {getRoleShortLabel(player?.role, config?.playerRoles)}</span>
+            <span className={s.pillHot}>{audienceDetailValue(categorySlot, 'Category')}</span>
+            <span className={s.pill}>{audienceDetailValue(ageSlot, 'Age')}</span>
+            <span className={s.pill}>Role: {getRoleShortLabel(player?.role, config?.playerRoles)}</span>
+            <span className={s.pill}>Base {money(player?.basePrice)}</span>
           </div>
+          {showVerdict && (
+            <AudienceVerdictPanel
+              status={status}
+              playerName={player?.name}
+              teamName={auction?.highestBidderTeamName || bidder?.name}
+              teamLogoUrl={bidder?.logoUrl}
+              amount={auction?.currentBid}
+              formatAmount={money}
+            />
+          )}
         </div>
 
         <div className={s.right}>
           <div className={s.card}>
             <div className={s.cardHead}>
               <span className={s.liveTag}>Live bid</span>
-              <span>Base {formatAudienceMoney(player?.basePrice, { compact: true })}</span>
+              <span>Base {money(player?.basePrice)}</span>
             </div>
             <BidAmountDisplay
               className={s.liveBid}
               amount={auction?.currentBid}
-              formatAmount={(v) => formatAudienceMoney(v, { compact: true })}
+              formatAmount={money}
               popToken={bidPopToken}
+              align="center"
             />
           </div>
 
@@ -70,13 +96,15 @@ export default function AudienceDisplayNeonGrid({
             <div className={s.teamRow}>
               {bidder?.logoUrl ? (
                 <img className={s.teamLogo} src={resolveUrl(bidder.logoUrl)} alt="" />
-              ) : null}
+              ) : (
+                <div className={s.teamLogoFb}>{(auction?.highestBidderTeamName || 'T')[0]}</div>
+              )}
               <div>
                 <div className={s.teamTitle}>{auction?.highestBidderTeamName || 'Awaiting'}</div>
                 {maxBid && (
                   <div className={s.teamMeta}>
-                    Max bid {maxBid.squadFull ? 'Full' : formatAudienceMoney(maxBid.maxBid, { compact: true })}
-                    {' · '}Purse {formatAudienceMoney(bidder?.remainingBudget, { compact: true })}
+                    Max bid {maxBid.squadFull ? 'Full' : formatAudienceMoney(maxBid.maxBid)}
+                    {' · '}Purse {formatAudienceMoney(bidder?.remainingBudget)}
                   </div>
                 )}
               </div>

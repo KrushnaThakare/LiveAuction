@@ -7,6 +7,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,15 +17,18 @@ public class OverlayPushService {
     private final TeamService teamService;
     private final TournamentService tournamentService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final PlayerService playerService;
 
     public OverlayPushService(AuctionService auctionService,
                               TeamService teamService,
                               TournamentService tournamentService,
-                              SimpMessagingTemplate messagingTemplate) {
+                              SimpMessagingTemplate messagingTemplate,
+                              PlayerService playerService) {
         this.auctionService = auctionService;
         this.teamService = teamService;
         this.tournamentService = tournamentService;
         this.messagingTemplate = messagingTemplate;
+        this.playerService = playerService;
     }
 
     @Async("overlayPushExecutor")
@@ -80,7 +84,10 @@ public class OverlayPushService {
         List<TeamResponse> teams = includePlayers
                 ? teamService.getTeamsByTournament(tournamentId)
                 : teamService.getTeamSummariesByTournament(tournamentId);
-        Map<String, Object> payload = Map.of("auction", auction, "teams", teams);
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("auction", auction);
+        payload.put("teams", teams);
+        payload.put("playerPool", playerService.auctionPoolCounts(tournamentId));
         messagingTemplate.convertAndSend("/topic/overlay/" + tournamentId + "/snapshot", payload);
     }
 }

@@ -276,6 +276,7 @@ export default function AuctionDisplayPage() {
           team={team}
           teams={teams}
           players={data?.players}
+          playerPool={data?.playerPool}
           bidPopToken={bidPopToken}
           categorySlot={categorySlot}
           ageSlot={ageSlot}
