@@ -67,32 +67,6 @@
   transition: opacity 0.35s ease;
 }
 
-.shellFlex {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.shellFlex:not(.layout_classic_shell) {
-  grid-template-rows: unset;
-}
-
-.layout_arena_spotlight.screen {
-  background-color: #060a14;
-}
-
-.layout_heritage_panel.screen {
-  background-color: #2a0a12;
-}
-
-.layout_neon_grid.screen {
-  background-color: #0a0618;
-}
-
-.layout_broadcast_gold.screen {
-  background-color: #0f172a;
-}
-
 .shellDuringCinematic {
   opacity: 0;
   pointer-events: none;
