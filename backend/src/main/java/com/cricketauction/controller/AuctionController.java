@@ -37,7 +37,7 @@ public class AuctionController {
             @PathVariable Long tournamentId,
             @PathVariable Long playerId) {
         var r = auctionService.startAuction(tournamentId, playerId);
-        overlayPushService.pushLiveAuctionStateNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionState(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Auction started", r));
     }
 
@@ -46,7 +46,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> startRandomAuction(
             @PathVariable Long tournamentId) {
         var r = auctionService.startRandomAuction(tournamentId);
-        overlayPushService.pushLiveAuctionStateNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionState(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Random auction started", r));
     }
 
@@ -60,7 +60,7 @@ public class AuctionController {
             @PathVariable Long tournamentId,
             @Valid @RequestBody BidRequest bidRequest) {
         var r = auctionService.assignBid(tournamentId, bidRequest);
-        overlayPushService.pushLiveAuctionStateNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionState(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Bid assigned", r));
     }
 
@@ -70,7 +70,7 @@ public class AuctionController {
             @PathVariable Long tournamentId,
             @Valid @RequestBody BidAmountRequest request) {
         var r = auctionService.updateCallingBid(tournamentId, request);
-        overlayPushService.pushLiveAuctionStateNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionState(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Calling bid updated", r));
     }
 
@@ -79,7 +79,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> sellPlayer(
             @PathVariable Long tournamentId) {
         var r = auctionService.sellPlayer(tournamentId);
-        overlayPushService.pushLiveAuctionStateWithPoolNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionStateWithPool(tournamentId, r);
         overlayPushService.pushSquadSnapshot(tournamentId);
         return ResponseEntity.ok(ApiResponse.success("Player sold", r));
     }
@@ -89,7 +89,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> markUnsold(
             @PathVariable Long tournamentId) {
         var r = auctionService.markUnsold(tournamentId);
-        overlayPushService.pushLiveAuctionStateWithPoolNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionStateWithPool(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Player marked unsold", r));
     }
 
@@ -98,7 +98,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> stopAuction(
             @PathVariable Long tournamentId) {
         var r = auctionService.stopAuction(tournamentId);
-        overlayPushService.pushLiveAuctionStateNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionState(tournamentId, r);
         return ResponseEntity.ok(ApiResponse.success("Auction stopped", r));
     }
 
@@ -107,7 +107,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<AuctionStateResponse>> undoLastDecision(
             @PathVariable Long tournamentId) {
         var r = auctionService.undoLastDecision(tournamentId);
-        overlayPushService.pushLiveAuctionStateWithPoolNow(tournamentId, r);
+        overlayPushService.pushLiveAuctionStateWithPool(tournamentId, r);
         overlayPushService.pushSquadSnapshot(tournamentId);
         return ResponseEntity.ok(ApiResponse.success("Decision reversed", r));
     }
@@ -117,7 +117,7 @@ public class AuctionController {
     public ResponseEntity<ApiResponse<Integer>> reAuctionUnsold(
             @PathVariable Long tournamentId) {
         int count = auctionService.reAuctionUnsold(tournamentId);
-        overlayPushService.pushLiveAuctionStateWithPoolNow(tournamentId, auctionService.getAuctionState(tournamentId));
+        overlayPushService.pushLiveAuctionStateWithPool(tournamentId, auctionService.getAuctionState(tournamentId));
         return ResponseEntity.ok(ApiResponse.success(
                 count + " unsold players reset to available", count));
     }
