@@ -34,12 +34,15 @@ export default function AudienceDisplayBroadcastGold({
   const names = splitDisplayName(player?.name);
   const maxBid = leadingTeamMaxBid(team, auction, config);
   const showVerdict = status === 'SOLD' || status === 'UNSOLD';
+  const teamLabel = auction?.highestBidderTeamName || '—';
 
   return (
     <div className={s.root}>
       <header className={s.top}>
-        <div className={s.livePill}>● Live</div>
-        {logoSrc ? <img className={s.logo} src={logoSrc} alt="" /> : null}
+        <div className={s.topLeft}>
+          <div className={s.livePill}>● Live</div>
+          {logoSrc ? <img className={s.logo} src={logoSrc} alt="" /> : null}
+        </div>
         <h1 className={s.tournamentTitle}>{title}</h1>
         <div className={s.sponsorBox}>
           <span>Main sponsor</span>
@@ -47,60 +50,65 @@ export default function AudienceDisplayBroadcastGold({
         </div>
       </header>
 
+      {!showVerdict && (
+        <section className={s.bidHero}>
+          <span className={s.bidHeroLabel}>Current bid</span>
+          <BidAmountDisplay
+            className={s.bidHeroAmt}
+            amount={auction?.currentBid}
+            formatAmount={money}
+            popToken={bidPopToken}
+            align="center"
+          />
+        </section>
+      )}
+
       <div className={s.body}>
         <div className={s.photoWrap}>
           <AudiencePlayerPhoto player={player} variant="portrait" sizes="large" frameClassName={s.photo} />
         </div>
 
-        <div className={s.content}>
-          <div className={s.grade}>{audienceDetailValue(categorySlot, 'Grade')}</div>
-          <div className={s.nameBlock}>
-            {names.first ? <span className={s.first}>{names.first}</span> : null}
-            <h2 className={s.last}>{names.last}</h2>
+        <div className={s.lower}>
+          <div className={s.playerCol}>
+            <div className={s.grade}>{audienceDetailValue(categorySlot, 'Grade')}</div>
+            <div className={s.nameBlock}>
+              {names.first ? <span className={s.first}>{names.first}</span> : null}
+              <h2 className={s.last}>{names.last}</h2>
+            </div>
+            <ul className={s.specs}>
+              <li>Role: {getRoleShortLabel(player?.role, config?.playerRoles)}</li>
+              <li>{audienceDetailValue(ageSlot, 'Age')}</li>
+              <li>Base: {money(player?.basePrice)}</li>
+            </ul>
           </div>
-          <ul className={s.specs}>
-            <li>Role: {getRoleShortLabel(player?.role, config?.playerRoles)}</li>
-            <li>{audienceDetailValue(ageSlot, 'Age')}</li>
-            <li>Base: {money(player?.basePrice)}</li>
-          </ul>
 
-          {showVerdict ? (
-            <AudienceVerdictPanel
-              status={status}
-              playerName={player?.name}
-              teamName={auction?.highestBidderTeamName || team?.name}
-              teamLogoUrl={team?.logoUrl}
-              amount={auction?.currentBid}
-              formatAmount={money}
-            />
-          ) : (
-            <div className={s.bidPanel}>
-              <div className={s.currentBid}>
-                <span>Current bid</span>
-                <BidAmountDisplay
-                  className={s.bidAmt}
-                  amount={auction?.currentBid}
-                  formatAmount={money}
-                  popToken={bidPopToken}
-                  align="center"
-                />
-              </div>
-              <div className={s.teamPanel}>
+          <div className={s.teamCol}>
+            {showVerdict ? (
+              <AudienceVerdictPanel
+                status={status}
+                playerName={player?.name}
+                teamName={auction?.highestBidderTeamName || team?.name}
+                teamLogoUrl={team?.logoUrl}
+                amount={auction?.currentBid}
+                formatAmount={money}
+              />
+            ) : (
+              <>
                 {team?.logoUrl ? (
                   <img className={s.teamLogo} src={resolveUrl(team.logoUrl)} alt="" />
                 ) : (
-                  <div className={s.teamLogoFb}>{(auction?.highestBidderTeamName || 'T')[0]}</div>
+                  <div className={s.teamLogoFb}>{teamLabel[0]}</div>
                 )}
-                <div className={s.teamLine}>Bid with {auction?.highestBidderTeamName || '—'}</div>
+                <div className={s.teamLine}>Bid with {teamLabel}</div>
                 {maxBid && (
                   <div className={s.maxBar}>
                     <span>Max bid</span>
                     <strong>{maxBid.squadFull ? 'Squad full' : formatAudienceMoney(maxBid.maxBid)}</strong>
                   </div>
                 )}
-              </div>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       </div>
 

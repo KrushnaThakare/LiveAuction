@@ -185,6 +185,11 @@ public class Tournament {
     @Builder.Default
     private Boolean overlayShowSquadFormation = false;
 
+    /** Audience Display: full-screen gavel + sold card (off = inline sparkle / red flash only) */
+    @Column(name = "overlay_show_audience_gavel")
+    @Builder.Default
+    private Boolean overlayShowAudienceGavel = true;
+
     /** Maximum players per team squad (drives ceremony slot UI) */
     @Column(name = "max_squad_size")
     @Builder.Default

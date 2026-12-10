@@ -109,6 +109,7 @@ public class OverlayController {
                 .overlayShowPlayerTransition(t.getOverlayShowPlayerTransition())
                 .overlayShowBidPop(t.getOverlayShowBidPop())
                 .overlayShowSquadFormation(t.getOverlayShowSquadFormation())
+                .overlayShowAudienceGavel(t.getOverlayShowAudienceGavel() != null ? t.getOverlayShowAudienceGavel() : true)
                 .maxSquadSize(squadSizeOrDefault(t.getMaxSquadSize()))
                 .tokenEnabled(t.getOverlaySecretToken() != null && !t.getOverlaySecretToken().isBlank())
                 .tournamentName(t.getName())

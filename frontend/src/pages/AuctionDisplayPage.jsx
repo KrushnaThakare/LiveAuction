@@ -32,6 +32,7 @@ import AudienceSquadBoardLayer from '../components/overlay/AudienceSquadBoardLay
 import TournamentLogoFlashLayer from '../components/overlay/TournamentLogoFlashLayer';
 import { useAudienceDisplayShortcuts } from '../hooks/useAudienceDisplayShortcuts';
 import AudienceDisplayRouter from '../components/audience/AudienceDisplayRouter';
+import AudienceInlineVerdictEffects from '../components/audience/AudienceInlineVerdictEffects';
 import { resolveAudienceLayoutId } from '../utils/audienceDisplayLayouts';
 
 const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
@@ -132,7 +133,10 @@ export default function AuctionDisplayPage() {
   const isSold = status === 'SOLD';
   const squadPickLabel = isSold ? formatSquadPickLabel(team?.playerCount) : null;
   const { soldOverlay, dismissOverlay } = useAuctionVerdictOverlay(auction, teams);
-  const recordBreakEnabled = config?.overlayShowRecordBreak !== false;
+  const audienceGavelEnabled = config?.overlayShowAudienceGavel !== false;
+  const recordBreakEnabled = audienceGavelEnabled && config?.overlayShowRecordBreak !== false;
+  const [inlineVerdictFx, setInlineVerdictFx] = useState(null);
+  const inlineVerdictHandledRef = useRef(null);
   const [gavelDone, setGavelDone] = useState(false);
   const [recordBreakDone, setRecordBreakDone] = useState(false);
   const prevRecordFlagRef = useRef(false);
@@ -154,8 +158,8 @@ export default function AuctionDisplayPage() {
     prevRecordFlagRef.current = isRecord;
   }, [recordBreakEnabled, soldOverlay?.isRecord]);
 
-  const showGavel = Boolean(soldOverlay && !(gavelDone && needsRecordBreak));
-  const showRecordBreak = Boolean(soldOverlay && needsRecordBreak && gavelDone && !recordBreakDone);
+  const showGavel = audienceGavelEnabled && Boolean(soldOverlay && !(gavelDone && needsRecordBreak));
+  const showRecordBreak = audienceGavelEnabled && Boolean(soldOverlay && needsRecordBreak && gavelDone && !recordBreakDone);
   const soldOverlayRef = useRef(soldOverlay);
   soldOverlayRef.current = soldOverlay;
 
@@ -175,7 +179,43 @@ export default function AuctionDisplayPage() {
     exitDurationMs,
   } = useSquadFormationCeremony(ceremonyEnabled, teams, config?.playerRoles, squadSize);
 
-  const soldSequenceActive = Boolean(soldOverlay) || showRecordBreak || (ceremonyEnabled && ceremonyActive);
+  const soldSequenceActive = (audienceGavelEnabled && (Boolean(soldOverlay) || showRecordBreak))
+    || (ceremonyEnabled && ceremonyActive);
+
+  useEffect(() => {
+    if (audienceGavelEnabled) {
+      setInlineVerdictFx(null);
+      inlineVerdictHandledRef.current = null;
+      return;
+    }
+    if (!soldOverlay) {
+      setInlineVerdictFx(null);
+      return;
+    }
+    setInlineVerdictFx({ key: soldOverlay.sessionKey, type: soldOverlay.verdict });
+    if (inlineVerdictHandledRef.current === soldOverlay.sessionKey) return;
+    inlineVerdictHandledRef.current = soldOverlay.sessionKey;
+  }, [audienceGavelEnabled, soldOverlay]);
+
+  useEffect(() => {
+    if (audienceGavelEnabled || !inlineVerdictFx?.key) return undefined;
+    const duration = inlineVerdictFx.type === 'UNSOLD' ? GAVEL_UNSOLD_MS : GAVEL_SOLD_MS;
+    const timer = window.setTimeout(() => setInlineVerdictFx(null), duration);
+    return () => window.clearTimeout(timer);
+  }, [audienceGavelEnabled, inlineVerdictFx?.key, inlineVerdictFx?.type]);
+
+  useEffect(() => {
+    if (audienceGavelEnabled || !soldOverlay) return;
+    if (inlineVerdictHandledRef.current !== soldOverlay.sessionKey) return;
+    if (soldOverlay.verdict === 'SOLD') {
+      if (ceremonyEnabled) beginCeremony(soldOverlay);
+      dismissOverlay();
+      return;
+    }
+    if (soldOverlay.verdict === 'UNSOLD') {
+      dismissOverlay();
+    }
+  }, [audienceGavelEnabled, soldOverlay, ceremonyEnabled, beginCeremony, dismissOverlay]);
 
   const handleGavelComplete = useCallback(() => {
     setGavelDone(true);
@@ -210,7 +250,7 @@ export default function AuctionDisplayPage() {
     }
   }, [auction?.cinematicIntroLive, config?.overlayShowCinematicIntro, dismissCountdown, player]);
 
-  const showResultLayer = isResult && !soldOverlay && !ceremonyActive;
+  const showResultLayer = audienceGavelEnabled && isResult && !soldOverlay && !ceremonyActive;
   const ceremonyTeam = teams.find((t) => t.id === activeTeamId);
   const cinematicEnabled = config?.overlayShowCinematicIntro === true
     && auction?.cinematicIntroLive !== false
@@ -246,6 +286,12 @@ export default function AuctionDisplayPage() {
       style={screenStyle}
     >
       <OverlayFullscreenButton />
+      {!audienceGavelEnabled && (
+        <AudienceInlineVerdictEffects
+          effectKey={inlineVerdictFx?.key}
+          type={inlineVerdictFx?.type}
+        />
+      )}
       <AudienceDisplayStudioMenu
         mode={audienceMode}
         onModeChange={setAudienceMode}
