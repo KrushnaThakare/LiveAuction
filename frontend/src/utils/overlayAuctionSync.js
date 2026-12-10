@@ -36,5 +36,17 @@ export function shouldAcceptAuctionUpdate(currentAuction, incomingAuction) {
     }
   }
 
-  return !isOlderAuctionUpdate(currentAuction, incomingAuction);
+  if (isOlderAuctionUpdate(currentAuction, incomingAuction)) {
+    return false;
+  }
+
+  if (currentAuction.status === 'ACTIVE' && incomingAuction.status === 'ACTIVE') {
+    const sameRevision = getBidRevision(currentAuction) != null
+      && getBidRevision(currentAuction) === getBidRevision(incomingAuction);
+    if (sameRevision && Number(incomingAuction.currentBid) < Number(currentAuction.currentBid)) {
+      return false;
+    }
+  }
+
+  return true;
 }

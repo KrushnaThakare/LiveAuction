@@ -434,8 +434,11 @@ export default function AuctionPage() {
     const basePrice = auctionState?.currentPlayer?.basePrice ?? 0;
     if (!team || !canTeamBid(team, optimisticBid, activeTournament.maxSquadSize, basePrice)) return;
     const previousState = auctionState;
+    const prevRevision = Number(auctionState?.bidRevision);
+    const optimisticRevision = Number.isFinite(prevRevision) ? prevRevision + 1 : 1;
     const optimisticAuction = auctionState ? {
       ...auctionState,
+      bidRevision: optimisticRevision,
       currentBid: optimisticBid,
       highestBidderTeamId: teamId,
       highestBidderTeamName: team?.name || auctionState.highestBidderTeamName,
@@ -682,8 +685,11 @@ export default function AuctionPage() {
     bidUpdateSeq.current = seq;
     latestCallingBidRef.current = amount;
     const nextBidAmount = amount + getDynamicIncrement(bidRules, amount, auctionState.nextBidAmount);
+    const callRev = Number(auctionState.bidRevision);
+    const callNextRev = Number.isFinite(callRev) ? callRev + 1 : 1;
     const optimisticAuction = {
       ...auctionState,
+      bidRevision: callNextRev,
       currentBid: amount,
       nextBidAmount,
       highestBidderTeamId: null,
@@ -694,6 +700,7 @@ export default function AuctionPage() {
 
     setAuctionState(state => state ? ({
       ...state,
+      bidRevision: callNextRev,
       currentBid: amount,
       nextBidAmount,
       highestBidderTeamId: null,
