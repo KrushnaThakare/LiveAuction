@@ -23,15 +23,44 @@ import { formatCurrency } from '../../utils/formatters';
  *   onRevealResult optional callback when fade begins (reveal sold stamp underneath)
  *   onComplete optional callback when overlay finishes
  */
-export default function GavelOverlay({ verdict, name, team, teamLogo, amount, squadPick, duration = 5500, onRevealResult, onComplete }) {
-  const isSold = verdict === 'SOLD';
+const DEFAULT_GAVEL_THEME = {
+  soldAccent: '#10b981',
+  unsoldAccent: '#ef4444',
+  soldBg: 'radial-gradient(ellipse at center, rgba(0,30,15,0.97) 0%, rgba(0,8,4,0.98) 100%)',
+  unsoldBg: 'radial-gradient(ellipse at center, rgba(30,0,0,0.97) 0%, rgba(8,0,0,0.98) 100%)',
+  confetti: ['#fbbf24', '#10b981', '#ffffff'],
+  trophyGold: '#fbbf24',
+};
 
-  // Colour scheme
-  const accent    = isSold ? '#10b981' : '#ef4444';
-  const accentRgb = isSold ? '16,185,129' : '239,68,68';
-  const bg        = isSold
-    ? 'radial-gradient(ellipse at center, rgba(0,30,15,0.97) 0%, rgba(0,8,4,0.98) 100%)'
-    : 'radial-gradient(ellipse at center, rgba(30,0,0,0.97) 0%, rgba(8,0,0,0.98) 100%)';
+function hexToRgb(hex) {
+  const h = String(hex || '').replace('#', '');
+  if (h.length !== 6) return '16,185,129';
+  const n = parseInt(h, 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+}
+
+export default function GavelOverlay({
+  verdict,
+  name,
+  team,
+  teamLogo,
+  amount,
+  squadPick,
+  duration = 5500,
+  gavelTheme,
+  onRevealResult,
+  onComplete,
+}) {
+  const isSold = verdict === 'SOLD';
+  const theme = { ...DEFAULT_GAVEL_THEME, ...gavelTheme };
+
+  const accent = isSold ? theme.soldAccent : theme.unsoldAccent;
+  const accentRgb = hexToRgb(accent);
+  const bg = isSold ? theme.soldBg : theme.unsoldBg;
+  const trophyGold = theme.trophyGold || '#fbbf24';
+  const confettiColors = Array.isArray(theme.confetti) && theme.confetti.length
+    ? theme.confetti
+    : DEFAULT_GAVEL_THEME.confetti;
 
   // Phase states
   const [phase, setPhase]         = useState('raise');   // raise → strike → verdict → details → exit
@@ -198,18 +227,18 @@ export default function GavelOverlay({ verdict, name, team, teamLogo, amount, sq
             {/* Confetti burst */}
             <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 0 }}>
               {[
-                { left: '18%', top: '22%', dx: '-80px', dy: '120px', color: '#fbbf24', delay: 0 },
-                { left: '82%', top: '24%', dx: '90px',  dy: '140px', color: accent,    delay: 0.05 },
-                { left: '12%', top: '48%', dx: '-60px', dy: '100px', color: '#fff',    delay: 0.1 },
-                { left: '88%', top: '50%', dx: '70px',  dy: '110px', color: '#fbbf24', delay: 0.08 },
-                { left: '28%', top: '18%', dx: '-40px', dy: '160px', color: accent,    delay: 0.15 },
-                { left: '72%', top: '20%', dx: '50px',  dy: '150px', color: '#fff',    delay: 0.12 },
-                { left: '50%', top: '14%', dx: '0px',   dy: '180px', color: '#fbbf24', delay: 0.06 },
-                { left: '38%', top: '62%', dx: '-100px',dy: '80px',  color: accent,    delay: 0.18 },
-                { left: '62%', top: '60%', dx: '100px', dy: '90px',  color: '#fbbf24', delay: 0.14 },
-                { left: '8%',  top: '35%', dx: '-110px',dy: '130px', color: '#fff',    delay: 0.2 },
-                { left: '92%', top: '38%', dx: '110px', dy: '125px', color: accent,    delay: 0.16 },
-                { left: '50%', top: '70%', dx: '20px',  dy: '60px',  color: '#fbbf24', delay: 0.22 },
+                { left: '18%', top: '22%', dx: '-80px', dy: '120px', delay: 0 },
+                { left: '82%', top: '24%', dx: '90px',  dy: '140px', delay: 0.05 },
+                { left: '12%', top: '48%', dx: '-60px', dy: '100px', delay: 0.1 },
+                { left: '88%', top: '50%', dx: '70px',  dy: '110px', delay: 0.08 },
+                { left: '28%', top: '18%', dx: '-40px', dy: '160px', delay: 0.15 },
+                { left: '72%', top: '20%', dx: '50px',  dy: '150px', delay: 0.12 },
+                { left: '50%', top: '14%', dx: '0px',   dy: '180px', delay: 0.06 },
+                { left: '38%', top: '62%', dx: '-100px',dy: '80px',  delay: 0.18 },
+                { left: '62%', top: '60%', dx: '100px', dy: '90px',  delay: 0.14 },
+                { left: '8%',  top: '35%', dx: '-110px',dy: '130px', delay: 0.2 },
+                { left: '92%', top: '38%', dx: '110px', dy: '125px', delay: 0.16 },
+                { left: '50%', top: '70%', dx: '20px',  dy: '60px',  delay: 0.22 },
               ].map((p, i) => (
                 <span
                   key={i}
@@ -220,8 +249,8 @@ export default function GavelOverlay({ verdict, name, team, teamLogo, amount, sq
                     width: i % 3 === 0 ? 10 : 7,
                     height: i % 3 === 0 ? 10 : 7,
                     borderRadius: i % 2 === 0 ? '50%' : 2,
-                    background: p.color,
-                    boxShadow: `0 0 10px ${p.color}`,
+                    background: confettiColors[i % confettiColors.length],
+                    boxShadow: `0 0 10px ${confettiColors[i % confettiColors.length]}`,
                     ['--dx']: p.dx,
                     ['--dy']: p.dy,
                     animation: `confettiBurst 1.4s ease-out ${p.delay + 0.9}s forwards`,
@@ -252,7 +281,7 @@ export default function GavelOverlay({ verdict, name, team, teamLogo, amount, sq
                   height: 'clamp(148px, 30vw, 240px)',
                   borderRadius: '50%',
                   padding: 5,
-                  background: `conic-gradient(from 0deg, ${accent}, #fbbf24, #fff, ${accent})`,
+                  background: `conic-gradient(from 0deg, ${accent}, ${trophyGold}, #fff, ${accent})`,
                   boxShadow: `0 0 50px rgba(${accentRgb},0.55), 0 0 100px rgba(${accentRgb},0.25)`,
                 }}
               >
@@ -286,7 +315,7 @@ export default function GavelOverlay({ verdict, name, team, teamLogo, amount, sq
                       width: '100%', height: '100%',
                       display: 'grid', placeItems: 'center',
                       fontSize: 'clamp(3rem, 10vw, 5rem)',
-                      fontWeight: 900, color: '#fbbf24',
+                      fontWeight: 900, color: trophyGold,
                     }}>
                       {(team || '?')[0]}
                     </div>
@@ -311,7 +340,7 @@ export default function GavelOverlay({ verdict, name, team, teamLogo, amount, sq
                 width: 'clamp(42px, 8vw, 56px)',
                 height: 'clamp(42px, 8vw, 56px)',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+                background: `linear-gradient(135deg, ${trophyGold}, #f59e0b)`,
                 border: '3px solid rgba(255,255,255,0.85)',
                 display: 'grid',
                 placeItems: 'center',
@@ -329,7 +358,7 @@ export default function GavelOverlay({ verdict, name, team, teamLogo, amount, sq
                 position: 'relative', zIndex: 2,
                 fontWeight: 900,
                 fontSize: 'clamp(1.5rem, 5.5vw, 2.8rem)',
-                color: '#fbbf24',
+                color: trophyGold,
                 letterSpacing: '0.02em',
                 textTransform: 'uppercase',
                 margin: 0,

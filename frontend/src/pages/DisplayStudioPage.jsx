@@ -13,7 +13,35 @@ import {
 import LowerThirdStudioSection from '../components/overlay/lowerThird/LowerThirdStudioSection';
 import { LOWER_THIRD_PREMIUM_LAYOUTS } from '../components/overlay/lowerThird/lowerThirdUtils';
 import PlayerIntroStudioSection from '../components/overlay/playerIntro/PlayerIntroStudioSection';
+import AudienceDisplayLayoutSection from '../components/audience/AudienceDisplayLayoutSection';
 import { parseIntroStudioConfig, serializeIntroStudioConfig } from '../utils/overlayIntroStudio';
+import {
+  AUDIENCE_FONT_ZONE_DEFS,
+  MAIN_FONT_ZONE_DEFS,
+  OVERLAY_FONT_OPTIONS,
+  parseFontZones,
+  serializeFontZones,
+} from '../utils/overlayTypography';
+import {
+  applyAudienceDisplayDefaults,
+  applyMainOverlayDefaults,
+  defaultMainOverlayFieldsState,
+} from '../utils/displayStudioDefaults';
+import { audienceThemeColorPatch } from '../utils/audienceThemePresets';
+
+const AUDIENCE_COLOR_EXTRA_ROWS = [
+  ['overlayAudienceNameBlockAccent', 'Player name accent (last word)', '#ff8c1a'],
+];
+
+function FontStyleSelect({ value, onChange, className = 'input text-xs max-w-[11rem]' }) {
+  return (
+    <select className={className} value={value || 'inherit'} onChange={(e) => onChange(e.target.value)}>
+      {OVERLAY_FONT_OPTIONS.map((opt) => (
+        <option key={opt.id} value={opt.id}>{opt.label}</option>
+      ))}
+    </select>
+  );
+}
 
 function ToggleRow({ label, hint, checked, onChange }) {
   return (
@@ -35,7 +63,10 @@ export default function DisplayStudioPage() {
   const [settings, setSettings] = useState(null);
   const [mainFields, setMainFields] = useState(parseMainOverlayFields());
   const [introStudio, setIntroStudio] = useState(() => parseIntroStudioConfig());
+  const [audienceFontZones, setAudienceFontZones] = useState(() => parseFontZones());
+  const [mainFontZones, setMainFontZones] = useState(() => parseFontZones());
   const audienceBgInputRef = useRef(null);
+  const sponsorLockupInputRef = useRef(null);
   const logoInputRef = useRef(null);
   const base = window.location.origin;
   const tokenQ = settings?.tokenEnabled && settings?.overlaySecretToken
@@ -50,11 +81,14 @@ export default function DisplayStudioPage() {
         overlayMainScalePercent: loaded.overlayMainScalePercent ?? 94,
         overlayDisplayFont: loaded.overlayDisplayFont || 'sport',
         overlayMainLayout: loaded.overlayMainLayout || 'classic',
+        overlayAudienceLayout: loaded.overlayAudienceLayout || 'classic',
         overlayShowTeamMaxBid: loaded.overlayShowTeamMaxBid !== false,
         logoUrl: loaded.logoUrl || activeTournament?.logoUrl || '',
       });
       setMainFields(parseMainOverlayFields(loaded.overlayMainShowFields));
       setIntroStudio(parseIntroStudioConfig(loaded.overlayMainIntroConfig));
+      setAudienceFontZones(parseFontZones(loaded.overlayAudienceFontZones));
+      setMainFontZones(parseFontZones(loaded.overlayMainFontZones));
     });
   }, [tid, activeTournament?.logoUrl]);
 
@@ -66,8 +100,25 @@ export default function DisplayStudioPage() {
       overlayMainShowFields: serializeMainOverlayFields(mainFields),
       overlayMainIntroConfig: introPayload,
       overlayMainPlayerIntroMs: (introStudio.durationSec || 5) * 1000,
+      overlayAudienceFontZones: serializeFontZones(audienceFontZones),
+      overlayMainFontZones: serializeFontZones(mainFontZones),
     });
     toast.success('Display studio saved');
+  };
+
+  const resetAudienceDisplay = () => {
+    if (!settings) return;
+    setSettings(applyAudienceDisplayDefaults(settings));
+    setAudienceFontZones(parseFontZones());
+    toast.success('Audience display reset to defaults — click Save studio to apply');
+  };
+
+  const resetMainOverlay = () => {
+    if (!settings) return;
+    setSettings(applyMainOverlayDefaults(settings));
+    setMainFontZones(parseFontZones());
+    setMainFields(defaultMainOverlayFieldsState());
+    toast.success('Main overlay reset to defaults — click Save studio to apply');
   };
 
   if (!tid) {
@@ -115,6 +166,9 @@ export default function DisplayStudioPage() {
           </div>
           <div>
             <p className="text-xs font-semibold mb-2">Audience background image</p>
+            <p className="text-xs mb-2" style={{ color: 'var(--color-text-secondary)' }}>
+              Leave empty to use each layout&apos;s built-in stadium / pattern art. Upload replaces it.
+            </p>
             <input ref={audienceBgInputRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
@@ -123,37 +177,139 @@ export default function DisplayStudioPage() {
               toast.success('Background uploaded');
               e.target.value = '';
             }} />
-            <button type="button" className="btn-secondary text-xs" onClick={() => audienceBgInputRef.current?.click()}>Upload background</button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-secondary text-xs" onClick={() => audienceBgInputRef.current?.click()}>Upload background</button>
+              <button
+                type="button"
+                className="btn-secondary text-xs"
+                onClick={() => {
+                  setSettings((s) => ({ ...s, overlayAudienceBackgroundUrl: '' }));
+                  toast.success('Using theme background art — Save studio to apply');
+                }}
+              >
+                Use theme background
+              </button>
+            </div>
+          </div>
+          <div className="sm:col-span-2 grid sm:grid-cols-2 gap-4 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
+            <div>
+              <p className="text-xs font-semibold mb-2">Main sponsor lockup (image)</p>
+              {settings.overlayAudienceSponsorImageUrl ? (
+                <img
+                  src={resolveUrl(settings.overlayAudienceSponsorImageUrl)}
+                  alt=""
+                  className="h-14 max-w-xs object-contain mb-2 rounded-lg"
+                  style={{ background: 'var(--color-surface-2)' }}
+                />
+              ) : null}
+              <input ref={sponsorLockupInputRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const res = await broadcastApi.uploadAudienceSponsorLockup(tid, f);
+                setSettings((s) => ({ ...s, overlayAudienceSponsorImageUrl: res.data.data }));
+                toast.success('Sponsor lockup uploaded');
+                e.target.value = '';
+              }} />
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn-secondary text-xs" onClick={() => sponsorLockupInputRef.current?.click()}>Upload sponsor image</button>
+                <button
+                  type="button"
+                  className="btn-secondary text-xs"
+                  onClick={() => {
+                    setSettings((s) => ({ ...s, overlayAudienceSponsorImageUrl: '' }));
+                    toast.success('Sponsor image cleared — text label used');
+                  }}
+                >
+                  Remove image
+                </button>
+              </div>
+            </div>
+            <label className="block">
+              <p className="text-xs font-semibold mb-2">Sponsor name (text fallback)</p>
+              <input
+                className="input text-sm"
+                placeholder="Premium Auction Arena"
+                value={settings.overlayAudienceSponsorName || ''}
+                onChange={(e) => setSettings((s) => ({ ...s, overlayAudienceSponsorName: e.target.value }))}
+              />
+              <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+                Audience URL <code className="text-[0.7rem]">?sponsor=</code> still overrides during a show.
+              </p>
+            </label>
           </div>
         </div>
-        <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
-          <p className="sm:col-span-2 text-xs font-semibold">Audience display — font colours (readable on your background)</p>
-          {[
-            ['overlayAudienceTextColor', 'Primary text', '#ffffff'],
-            ['overlayAudienceAccentColor', 'Titles & highlights', '#ffc72c'],
-            ['overlayAudienceBidColor', 'Bid amount', '#00d26a'],
-            ['overlayAudienceMutedColor', 'Labels & kickers', '#9ca3af'],
-            ['overlayAudienceNameBlockBg', 'Player name block background', '#0a1f47'],
-            ['overlayAudienceNameBlockAccent', 'Player name accent (last word)', '#ff8c1a'],
-          ].map(([key, label, fallback]) => (
-            <label key={key} className="text-sm flex items-center gap-2">
-              <span className="min-w-[8rem] text-xs font-medium">{label}</span>
-              <input
-                type="color"
-                className="h-9 w-12 rounded cursor-pointer"
-                value={(settings[key] && /^#[0-9A-Fa-f]{6}$/.test(settings[key])) ? settings[key] : fallback}
-                onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))}
-              />
-              <input
-                className="input flex-1 font-mono text-xs"
-                placeholder={fallback}
-                value={settings[key] || ''}
-                onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))}
-              />
-            </label>
-          ))}
+        <div className="pt-2 border-t space-y-3" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold">Audience display — colours &amp; fonts per text area</p>
+            <button type="button" className="btn-secondary text-xs" onClick={resetAudienceDisplay}>
+              Set audience display to defaults
+            </button>
+          </div>
+          <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+            Font “Use global default” follows the main overlay global font below. Uploaded logo/background are kept.
+          </p>
+          <div className="space-y-2">
+            {AUDIENCE_FONT_ZONE_DEFS.map((zone) => (
+              <div key={zone.key} className="grid sm:grid-cols-[minmax(9rem,1fr)_auto_auto_1fr] gap-2 items-center text-sm">
+                <span className="text-xs font-medium">{zone.label}</span>
+                <FontStyleSelect
+                  value={audienceFontZones[zone.key]}
+                  onChange={(v) => setAudienceFontZones((z) => ({ ...z, [zone.key]: v }))}
+                />
+                {zone.colorKey ? (
+                  <>
+                    <input
+                      type="color"
+                      className="h-9 w-12 rounded cursor-pointer"
+                      aria-label={`${zone.label} colour`}
+                      value={(settings[zone.colorKey] && /^#[0-9A-Fa-f]{6}$/.test(settings[zone.colorKey]))
+                        ? settings[zone.colorKey]
+                        : zone.colorFallback}
+                      onChange={(e) => setSettings((s) => ({ ...s, [zone.colorKey]: e.target.value }))}
+                    />
+                    <input
+                      className="input font-mono text-xs"
+                      placeholder={zone.colorFallback}
+                      value={settings[zone.colorKey] || ''}
+                      onChange={(e) => setSettings((s) => ({ ...s, [zone.colorKey]: e.target.value }))}
+                    />
+                  </>
+                ) : (
+                  <span className="sm:col-span-2 text-xs" style={{ color: 'var(--color-text-secondary)' }}>Font only</span>
+                )}
+              </div>
+            ))}
+            {AUDIENCE_COLOR_EXTRA_ROWS.map(([key, label, fallback]) => (
+              <label key={key} className="grid sm:grid-cols-[minmax(9rem,1fr)_auto_auto_1fr] gap-2 items-center text-sm">
+                <span className="text-xs font-medium">{label}</span>
+                <span />
+                <input
+                  type="color"
+                  className="h-9 w-12 rounded cursor-pointer"
+                  value={(settings[key] && /^#[0-9A-Fa-f]{6}$/.test(settings[key])) ? settings[key] : fallback}
+                  onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))}
+                />
+                <input
+                  className="input font-mono text-xs"
+                  placeholder={fallback}
+                  value={settings[key] || ''}
+                  onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))}
+                />
+              </label>
+            ))}
+          </div>
         </div>
       </section>
+
+      <AudienceDisplayLayoutSection
+        selected={settings.overlayAudienceLayout || 'classic'}
+        onSelect={(id) => setSettings((s) => ({ ...s, overlayAudienceLayout: id }))}
+        onApplyThemeColors={() => {
+          const id = settings.overlayAudienceLayout || 'classic';
+          setSettings((s) => ({ ...s, ...audienceThemeColorPatch(id) }));
+          toast.success(`Applied ${id} colour preset — Save studio to apply`);
+        }}
+      />
 
       <PlayerIntroStudioSection
         tournamentId={tid}
@@ -173,9 +329,47 @@ export default function DisplayStudioPage() {
       />
 
       <section className="card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: 'var(--color-text-secondary)' }}>
+            Main overlay — typography
+          </h2>
+          <button type="button" className="btn-secondary text-xs" onClick={resetMainOverlay}>
+            Set main overlay to defaults
+          </button>
+        </div>
+        <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+          Resets layout to Modern 3D, scale 94%, sold/idle toggles, on-screen fields, and per-area fonts. Player intro settings are unchanged.
+        </p>
+        <label className="block text-sm max-w-md">
+          Global default font
+          <select
+            className="input mt-1"
+            value={settings.overlayDisplayFont || 'sport'}
+            onChange={(e) => setSettings((s) => ({ ...s, overlayDisplayFont: e.target.value }))}
+          >
+            {OVERLAY_FONT_OPTIONS.filter((o) => o.id !== 'inherit').map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.label}</option>
+            ))}
+          </select>
+        </label>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {MAIN_FONT_ZONE_DEFS.map((zone) => (
+            <label key={zone.key} className="text-sm">
+              {zone.label}
+              <FontStyleSelect
+                className="input mt-1 w-full"
+                value={mainFontZones[zone.key]}
+                onChange={(v) => setMainFontZones((z) => ({ ...z, [zone.key]: v }))}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="card p-4 space-y-3">
         <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: 'var(--color-text-secondary)' }}>Legacy main overlay layouts</h2>
         <div className="grid sm:grid-cols-2 gap-3">
-          {MAIN_OVERLAY_LAYOUTS.filter((layout) => !LOWER_THIRD_PREMIUM_LAYOUTS.some((p) => p.id === layout.id)).map((layout) => (
+          {MAIN_OVERLAY_LAYOUTS.filter((layout) => !LOWER_THIRD_PREMIUM_LAYOUTS.some((p) => p.id === layout.id) && !layout.id.startsWith('main-')).map((layout) => (
             <label key={layout.id} className={`rounded-xl p-3 border cursor-pointer ${settings.overlayMainLayout === layout.id ? 'border-blue-500' : ''}`}
               style={{ borderColor: settings.overlayMainLayout === layout.id ? 'var(--color-primary)' : 'var(--color-border)', background: 'var(--color-surface-2)' }}>
               <input
@@ -191,15 +385,6 @@ export default function DisplayStudioPage() {
           ))}
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
-          <label className="text-sm">
-            Font style
-            <select className="input mt-1" value={settings.overlayDisplayFont || 'sport'}
-              onChange={(e) => setSettings((s) => ({ ...s, overlayDisplayFont: e.target.value }))}>
-              <option value="sport">Sport</option>
-              <option value="broadcast">Broadcast</option>
-              <option value="tech">Tech / robotic bid digits</option>
-            </select>
-          </label>
           <label className="text-sm">
             Frame scale % (YouTube/OBS)
             <input className="input mt-1" type="number" min={80} max={100} value={settings.overlayMainScalePercent ?? 94}

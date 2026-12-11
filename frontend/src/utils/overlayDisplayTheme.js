@@ -1,16 +1,16 @@
 import { resolveUrl } from './resolveUrl';
+import {
+  overlayFontFamily,
+  audienceTypographyVars,
+  mainTypographyVars,
+} from './overlayTypography';
+import {
+  getAudienceThemePreset,
+  audienceThemeBackgroundStyle,
+  resolveAudienceThemeId,
+} from './audienceThemePresets';
 
-/** IPL / sportscast-style presets for Audience + Main overlay. */
-export function overlayFontFamily(fontKey) {
-  switch (String(fontKey || 'sport').toLowerCase()) {
-    case 'broadcast':
-      return '"Oswald", "Arial Narrow", sans-serif';
-    case 'tech':
-      return '"Orbitron", "Rajdhani", ui-monospace, monospace';
-    default:
-      return 'Inter, Rajdhani, "Arial Black", system-ui, sans-serif';
-  }
-}
+export { overlayFontFamily };
 
 function audienceColor(config, key, fallback) {
   const raw = config?.[key];
@@ -18,36 +18,49 @@ function audienceColor(config, key, fallback) {
   return raw.trim();
 }
 
+function presetColors(config) {
+  return getAudienceThemePreset(resolveAudienceThemeId(config)).colors;
+}
+
 /** Audience display: background + CSS variables for typography. */
 export function audienceDisplayStyle(config, options = {}) {
+  const preset = presetColors(config);
   const base = overlayDisplayStyle(config, options);
   return {
     ...base,
-    '--audience-text': audienceColor(config, 'overlayAudienceTextColor', '#ffffff'),
-    '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', '#ffc72c'),
-    '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', '#00d26a'),
-    '--audience-muted': audienceColor(config, 'overlayAudienceMutedColor', 'rgba(255,255,255,0.62)'),
-    '--audience-name-block-bg': audienceColor(config, 'overlayAudienceNameBlockBg', '#0a1f47'),
+    ...audienceTypographyVars(config),
+    '--audience-text': audienceColor(config, 'overlayAudienceTextColor', preset.overlayAudienceTextColor),
+    '--audience-accent': audienceColor(config, 'overlayAudienceAccentColor', preset.overlayAudienceAccentColor),
+    '--audience-bid': audienceColor(config, 'overlayAudienceBidColor', preset.overlayAudienceBidColor),
+    '--audience-muted': audienceColor(config, 'overlayAudienceMutedColor', preset.overlayAudienceMutedColor),
+    '--audience-name-block-bg': audienceColor(config, 'overlayAudienceNameBlockBg', preset.overlayAudienceNameBlockBg),
     '--audience-name-block-accent': audienceColor(
       config,
       'overlayAudienceNameBlockAccent',
-      audienceColor(config, 'overlayAudienceAccentColor', '#ff8c1a'),
+      preset.overlayAudienceNameBlockAccent
+        || audienceColor(config, 'overlayAudienceAccentColor', preset.overlayAudienceAccentColor),
     ),
   };
 }
 
 export function overlayDisplayStyle(config, options = {}) {
   const { includeBackground = false } = options;
+  const globalFont = config?.overlayDisplayFont || 'sport';
   const style = {
-    fontFamily: overlayFontFamily(config?.overlayDisplayFont),
+    fontFamily: overlayFontFamily(globalFont),
   };
-  if (includeBackground && config?.overlayAudienceBackgroundUrl) {
-    const url = resolveUrl(config.overlayAudienceBackgroundUrl);
-    if (url) {
-      style.backgroundImage = `url("${url}")`;
-      style.backgroundSize = 'cover';
-      style.backgroundPosition = 'center';
-      style.backgroundRepeat = 'no-repeat';
+  if (includeBackground) {
+    const custom = config?.overlayAudienceBackgroundUrl;
+    if (custom) {
+      const url = resolveUrl(custom);
+      if (url) {
+        style.backgroundImage = `url("${url}")`;
+        style.backgroundSize = 'cover';
+        style.backgroundPosition = 'center';
+        style.backgroundRepeat = 'no-repeat';
+      }
+    } else {
+      Object.assign(style, audienceThemeBackgroundStyle(config));
     }
   }
   return style;
@@ -55,6 +68,7 @@ export function overlayDisplayStyle(config, options = {}) {
 
 /** Scale inside a 100vw×100vh clip so OBS/YouTube does not scroll off-screen. */
 export function mainOverlayViewportStyle(config) {
+  const globalFont = config?.overlayDisplayFont || 'sport';
   return {
     width: '100vw',
     height: '100vh',
@@ -62,7 +76,8 @@ export function mainOverlayViewportStyle(config) {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'flex-start',
-    fontFamily: overlayFontFamily(config?.overlayDisplayFont),
+    fontFamily: overlayFontFamily(globalFont),
+    ...mainTypographyVars(config),
   };
 }
 

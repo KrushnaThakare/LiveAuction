@@ -3,13 +3,19 @@ import { useOverlayRealtime } from '../../../hooks/useOverlayRealtime';
 import { serializeMainOverlayFields } from '../../../utils/overlayMainFields';
 import LowerThirdStudioPreview from './LowerThirdStudioPreview';
 import { LOWER_THIRD_PREMIUM_LAYOUTS } from './lowerThirdUtils';
+import { MAIN_AUDIENCE_MATCHED_LAYOUTS } from '../../../utils/mainAudienceMatchedLayouts';
 import thumb from './LowerThirdStudioThumbs.module.css';
 
 const THUMB_CLASS = {
   ltThumbGold: thumb.thumbGold,
   ltThumbClean: thumb.thumbClean,
   ltThumbElectric: thumb.thumbElectric,
+  ltThumbAudGold: thumb.thumbAudGold,
+  ltThumbAudHeritage: thumb.thumbAudHeritage,
+  ltThumbAudNeon: thumb.thumbAudNeon,
 };
+
+const LOWER_THIRD_STUDIO_LAYOUTS = [...MAIN_AUDIENCE_MATCHED_LAYOUTS, ...LOWER_THIRD_PREMIUM_LAYOUTS];
 
 export default function LowerThirdStudioSection({
   tournamentId,
@@ -39,9 +45,9 @@ export default function LowerThirdStudioSection({
   );
   const useLive = Boolean(player && (auction?.status === 'ACTIVE' || auction?.status === 'SOLD'));
   const selected = settings?.overlayMainLayout || 'modern-3d-sports';
-  const previewLayout = LOWER_THIRD_PREMIUM_LAYOUTS.some((l) => l.id === selected)
+  const previewLayout = LOWER_THIRD_STUDIO_LAYOUTS.some((l) => l.id === selected)
     ? selected
-    : 'modern-3d-sports';
+    : 'main-broadcast-gold';
 
   return (
     <section className="card p-4 space-y-4">
@@ -55,7 +61,7 @@ export default function LowerThirdStudioSection({
       </div>
 
       <div className={thumb.grid}>
-        {LOWER_THIRD_PREMIUM_LAYOUTS.map((layout) => {
+        {LOWER_THIRD_STUDIO_LAYOUTS.map((layout) => {
           const isSel = selected === layout.id;
           return (
             <button

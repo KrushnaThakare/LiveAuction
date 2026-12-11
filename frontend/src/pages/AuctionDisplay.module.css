@@ -10,7 +10,7 @@
     radial-gradient(circle at 50% 8%, rgba(255, 199, 44, 0.18), transparent 30%),
     radial-gradient(circle at 82% 58%, rgba(0, 210, 106, 0.13), transparent 30%),
     linear-gradient(135deg, #0b1020 0%, #060b18 48%, #02040b 100%);
-  font-family: Inter, Rajdhani, "Arial Black", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--audience-font-base, Inter, Rajdhani, "Arial Black", system-ui, sans-serif);
 }
 
 .resultMode {
@@ -65,6 +65,71 @@
   gap: clamp(16px, 2vh, 28px);
   padding: clamp(28px, 3vw, 52px);
   transition: opacity 0.35s ease;
+}
+
+.shellFlex {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.shellFlex:not(.layout_classic_shell) {
+  grid-template-rows: unset;
+}
+
+.layout_arena_spotlight.screen {
+  background-color: #060a14;
+}
+
+.layout_heritage_panel.screen {
+  background-color: #2a0a12;
+}
+
+.layout_neon_grid.screen {
+  background-color: #0a0618;
+}
+
+.layout_broadcast_gold.screen {
+  background-color: #0f172a;
+}
+
+.resultLayer_heritage_panel {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(212, 175, 55, 0.14), transparent 40%),
+    rgba(42, 10, 18, 0.42);
+}
+
+.resultLayer_heritage_panel .resultTitle {
+  color: #e8c547;
+  text-shadow: 0 0 48px rgba(212, 175, 55, 0.5);
+}
+
+.resultLayer_neon_grid {
+  background:
+    radial-gradient(circle at 35% 40%, rgba(244, 114, 182, 0.12), transparent 38%),
+    radial-gradient(circle at 70% 55%, rgba(34, 211, 238, 0.1), transparent 36%),
+    rgba(6, 4, 20, 0.55);
+}
+
+.resultLayer_neon_grid .resultTitle {
+  color: #22d3ee;
+  text-shadow: 0 0 42px rgba(34, 211, 238, 0.55);
+}
+
+.resultLayer_broadcast_gold {
+  background:
+    linear-gradient(118deg, rgba(15, 23, 42, 0.55) 54%, rgba(245, 215, 110, 0.12) 54%, transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(245, 215, 110, 0.1), transparent 42%),
+    rgba(8, 14, 28, 0.38);
+}
+
+.resultLayer_broadcast_gold .resultTitle {
+  color: #f5d76e;
+  text-shadow: 0 0 52px rgba(245, 215, 110, 0.48);
+}
+
+.resultCardThemed {
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .shellDuringCinematic {
@@ -140,6 +205,7 @@
 .brandKicker,
 .label {
   color: var(--audience-muted, rgba(255,255,255,0.62));
+  font-family: var(--audience-font-muted, inherit);
   font-size: clamp(13px, 0.9vw, 17px);
   font-weight: 900;
   text-transform: uppercase;
@@ -148,6 +214,7 @@
 
 .title {
   margin-top: 4px;
+  font-family: var(--audience-font-accent, inherit);
   color: var(--audience-accent, #ffc72c);
   font-size: clamp(34px, 3.5vw, 64px);
   line-height: 0.95;
@@ -250,6 +317,7 @@
 .playerName {
   position: relative;
   margin: 8px 0 0;
+  font-family: var(--audience-font-player-name, inherit);
   font-size: clamp(44px, 4.6vw, 84px);
   line-height: 0.92;
   font-weight: 1000;
@@ -282,6 +350,7 @@
 
 .value {
   margin-top: 8px;
+  font-family: var(--audience-font-text, inherit);
   color: var(--audience-text, #ffffff);
   font-size: clamp(24px, 2vw, 38px);
   line-height: 1;
@@ -352,6 +421,7 @@
 
 .bidAmount {
   margin-top: 8px;
+  font-family: var(--audience-font-bid, inherit);
   color: var(--audience-bid, #00d26a);
   font-size: clamp(64px, 7vw, 132px);
   line-height: 0.88;
@@ -419,6 +489,7 @@
 
 .teamName {
   margin-top: 6px;
+  font-family: var(--audience-font-team, inherit);
   font-size: clamp(36px, 3.6vw, 64px);
   line-height: 0.95;
   font-weight: 1000;

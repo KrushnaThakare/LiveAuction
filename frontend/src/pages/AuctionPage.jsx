@@ -71,9 +71,12 @@ function buildClosedAuctionState(active, status) {
   const amount = Number(active.currentBid) || 0;
   const previousHighest = Number(active.tournamentHighestSoldBid) || 0;
   const isRecord = status === 'SOLD' && amount > previousHighest;
+  const revision = Number(active.bidRevision);
+  const nextRevision = Number.isFinite(revision) ? revision + 1 : 1;
   return {
     ...active,
     status,
+    bidRevision: nextRevision,
     undoable: true,
     undoSessionId: active.sessionId,
     highestSoldRecord: isRecord,
