@@ -16,8 +16,12 @@ export default function AudienceSponsorLockup({
 
   if (imgSrc) {
     return (
-      <div className={`${s.lockup} ${s[`variant_${variant}`] || ''} ${className}`} title={name}>
-        <img className={s.image} src={imgSrc} alt={name} />
+      <div className={`${s.lockup} ${s.lockupWithImage} ${s[`variant_${variant}`] || ''} ${className}`}>
+        {tag ? <span className={s.tag}>{tag}</span> : null}
+        <div className={s.imageRow}>
+          <img className={s.image} src={imgSrc} alt={name} />
+          <strong className={s.name}>{name}</strong>
+        </div>
       </div>
     );
   }

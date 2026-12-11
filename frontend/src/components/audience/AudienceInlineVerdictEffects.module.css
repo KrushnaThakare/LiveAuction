@@ -1,4 +1,4 @@
-.sparkleLayer {
+.soldRoot {
   position: fixed;
   inset: 0;
   z-index: 4;
@@ -6,17 +6,116 @@
   overflow: hidden;
 }
 
+.soldLightWash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 38%,
+    rgba(255, 214, 74, 0.55) 0%,
+    rgba(255, 199, 44, 0.2) 35%,
+    transparent 68%
+  );
+  animation: soldWashPulse 2.4s ease-out forwards;
+}
+
+.soldRays {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 140vmax;
+  height: 140vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 236, 140, 0.14) 0deg 8deg,
+    transparent 8deg 18deg
+  );
+  animation: soldRaysSpin 8s linear infinite, soldRaysFade 2.5s ease-out forwards;
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 62%);
+}
+
+.soldVignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 120px rgba(255, 199, 44, 0.25), inset 0 0 280px rgba(0, 0, 0, 0.35);
+  animation: soldVignettePulse 1.8s ease-in-out 2;
+}
+
+.sparkleLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 .sparkle {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #fde047;
-  box-shadow: 0 0 12px #fbbf24, 0 0 24px rgba(251, 191, 36, 0.6);
-  animation: sparkleFloat 2.2s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.06s);
-  left: calc(8% + (var(--i) * 3.7%) * 1%);
-  top: calc(12% + (var(--i) % 7) * 11%);
+  box-shadow: 0 0 16px #fbbf24, 0 0 32px rgba(251, 191, 36, 0.65);
+  animation: sparkleFloat 2.4s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.05s);
+  left: calc(5% + (var(--i) * 2.6%) * 1%);
+  top: calc(10% + (var(--i) % 8) * 10%);
+}
+
+.soldBadge {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%) scale(0.6);
+  padding: 12px 48px;
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-weight: 1000;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a1200;
+  background: linear-gradient(145deg, #fff7c2, #ffc72c 45%, #e6a800);
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  box-shadow:
+    0 0 60px rgba(255, 199, 44, 0.85),
+    0 12px 40px rgba(0, 0, 0, 0.45);
+  animation: soldBadgePop 1.1s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+  opacity: 0;
+}
+
+@keyframes soldWashPulse {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+
+@keyframes soldRaysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes soldRaysFade {
+  0% { opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { opacity: 0.4; }
+}
+
+@keyframes soldVignettePulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes soldBadgePop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.5);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.08);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translateX(-50%) scale(1);
+  }
 }
 
 @keyframes sparkleFloat {
@@ -30,7 +129,7 @@
   }
   100% {
     opacity: 0;
-    transform: scale(0.4) translateY(-80px);
+    transform: scale(0.4) translateY(-100px);
   }
 }
 
