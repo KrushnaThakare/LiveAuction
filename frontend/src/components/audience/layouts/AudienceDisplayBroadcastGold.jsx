@@ -75,11 +75,8 @@ export default function AudienceDisplayBroadcastGold({
 
         <div className={s.lower}>
           <div className={s.playerCol}>
-            <div className={s.ribbonRow}>
-              <div className={s.ribbonAccent} aria-hidden />
-              <div className={s.grade}>{audienceDetailValue(categorySlot, 'Grade')}</div>
-            </div>
-            <div className={s.nameBelow}>
+            <div className={s.grade}>{audienceDetailValue(categorySlot, 'Grade')}</div>
+            <div className={s.nameBlock}>
               {names.first ? <span className={s.first}>{names.first}</span> : null}
               <h2 className={s.last}>{names.last}</h2>
             </div>
