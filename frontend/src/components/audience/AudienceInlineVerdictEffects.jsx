@@ -1,6 +1,6 @@
 import s from './AudienceInlineVerdictEffects.module.css';
 
-/** Sparkle (sold) or red flash (unsold) on the audience shell when gavel overlay is disabled. */
+/** Sparkle, light burst (sold) or red flash (unsold) when gavel overlay is disabled. */
 export default function AudienceInlineVerdictEffects({ effectKey, type }) {
   if (!effectKey || (type !== 'SOLD' && type !== 'UNSOLD')) return null;
 
@@ -9,10 +9,16 @@ export default function AudienceInlineVerdictEffects({ effectKey, type }) {
   }
 
   return (
-    <div key={effectKey} className={s.sparkleLayer} aria-hidden>
-      {Array.from({ length: 24 }).map((_, i) => (
-        <span key={i} className={s.sparkle} style={{ '--i': i }} />
-      ))}
+    <div key={effectKey} className={s.soldRoot} aria-hidden>
+      <div className={s.soldLightWash} />
+      <div className={s.soldRays} />
+      <div className={s.soldVignette} />
+      <div className={s.sparkleLayer}>
+        {Array.from({ length: 36 }).map((_, i) => (
+          <span key={i} className={s.sparkle} style={{ '--i': i }} />
+        ))}
+      </div>
+      <div className={s.soldBadge}>Sold</div>
     </div>
   );
 }

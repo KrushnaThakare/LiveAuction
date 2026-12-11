@@ -53,23 +53,28 @@
   background: #fff;
   color: #0f172a;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  text-align: right;
 }
 
 .sponsorBox span {
   display: block;
   font-size: 9px;
   font-weight: 900;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: #64748b;
 }
 
 .sponsorBox strong {
-  font-size: 13px;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 1000;
   text-transform: uppercase;
+  color: #0f172a;
 }
 
 .sponsorBox img {
-  max-height: 40px;
-  max-width: 200px;
+  max-height: clamp(36px, 4.5vh, 52px);
+  max-width: min(160px, 22vw);
   object-fit: contain;
 }
 
@@ -126,42 +131,77 @@
 }
 
 .photoWrap {
-  flex: 0 0 min(38vh, 340px);
-  min-height: 200px;
+  flex: 1 1 auto;
+  min-height: clamp(280px, 50vh, 620px);
+  max-height: 58vh;
 }
 
 .photo {
   height: 100%;
-  border: 3px solid rgba(255, 255, 255, 0.2);
+  min-height: inherit;
+  border: 3px solid rgba(255, 199, 44, 0.35);
+  box-shadow:
+    inset 0 0 80px rgba(255, 199, 44, 0.08),
+    0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.photoWrap :global(img) {
+  max-height: 96%;
+  width: auto;
+  max-width: min(100%, 46vh);
+  margin: 0 auto;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.45));
 }
 
 .lower {
-  flex: 1;
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 12px;
   min-height: 0;
+  align-items: end;
 }
 
 .playerCol {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.ribbonRow {
+  position: relative;
+  margin-bottom: 4px;
+  min-height: 28px;
+}
+
+.ribbonAccent {
+  height: 22px;
+  width: 72%;
+  max-width: 420px;
+  background: linear-gradient(105deg, #f5d76e 0%, #d4a017 42%, #f5d76e 100%);
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+  box-shadow: 0 4px 16px rgba(245, 215, 110, 0.35);
 }
 
 .grade {
+  position: absolute;
+  left: 0;
+  top: -4px;
   display: inline-block;
   padding: 6px 14px;
   background: linear-gradient(180deg, #f5d76e, #c9a227);
   color: #1a1200;
-  font-size: 12px;
+  font-size: clamp(11px, 0.9vw, 14px);
   font-weight: 1000;
   text-transform: uppercase;
+  z-index: 1;
 }
 
-.nameBlock {
-  margin-top: 8px;
-  padding: 14px 18px;
-  background: linear-gradient(105deg, #f5d76e 0%, #d4a017 42%, #f5d76e 100%);
-  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+.nameBelow {
+  padding: 8px 4px 6px;
 }
 
 .first {
@@ -200,10 +240,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 12px;
   padding: 16px;
-  min-height: 0;
+  min-height: clamp(180px, 22vh, 280px);
   background: linear-gradient(160deg, rgba(30, 58, 138, 0.92), rgba(15, 23, 42, 0.98));
   border: 2px solid rgba(255, 199, 44, 0.35);
   border-radius: 12px;

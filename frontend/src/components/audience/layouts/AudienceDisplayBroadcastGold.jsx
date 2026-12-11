@@ -49,6 +49,7 @@ export default function AudienceDisplayBroadcastGold({
         <AudienceSponsorLockup
           className={s.sponsorBox}
           variant="gold"
+          tag="Main sponsor"
           sponsorName={sponsor}
           sponsorImageUrl={sponsorImageUrl}
         />
@@ -74,8 +75,11 @@ export default function AudienceDisplayBroadcastGold({
 
         <div className={s.lower}>
           <div className={s.playerCol}>
-            <div className={s.grade}>{audienceDetailValue(categorySlot, 'Grade')}</div>
-            <div className={s.nameBlock}>
+            <div className={s.ribbonRow}>
+              <div className={s.ribbonAccent} aria-hidden />
+              <div className={s.grade}>{audienceDetailValue(categorySlot, 'Grade')}</div>
+            </div>
+            <div className={s.nameBelow}>
               {names.first ? <span className={s.first}>{names.first}</span> : null}
               <h2 className={s.last}>{names.last}</h2>
             </div>
