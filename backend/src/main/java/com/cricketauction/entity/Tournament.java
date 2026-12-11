@@ -116,6 +116,14 @@ public class Tournament {
     @Column(name = "overlay_audience_background_url", length = 500)
     private String overlayAudienceBackgroundUrl;
 
+    /** Audience display: optional sponsor lockup image (PNG/JPG) */
+    @Column(name = "overlay_audience_sponsor_image_url", length = 500)
+    private String overlayAudienceSponsorImageUrl;
+
+    /** Audience display: sponsor name when no image (URL ?sponsor= still overrides live) */
+    @Column(name = "overlay_audience_sponsor_name", length = 160)
+    private String overlayAudienceSponsorName;
+
     /** Main overlay scale for 16:9 capture (e.g. 92 = slightly smaller for YouTube) */
     @Column(name = "overlay_main_scale_percent")
     @Builder.Default
@@ -185,6 +193,11 @@ public class Tournament {
     @Builder.Default
     private Boolean overlayShowSquadFormation = false;
 
+    /** Audience Display: full-screen gavel + sold card (off = inline sparkle / red flash only) */
+    @Column(name = "overlay_show_audience_gavel")
+    @Builder.Default
+    private Boolean overlayShowAudienceGavel = true;
+
     /** Maximum players per team squad (drives ceremony slot UI) */
     @Column(name = "max_squad_size")
     @Builder.Default
@@ -251,6 +264,18 @@ public class Tournament {
 
     @Column(name = "overlay_audience_name_block_accent", length = 32)
     private String overlayAudienceNameBlockAccent;
+
+    /** JSON map of audience text zones → font preset id */
+    @Column(name = "overlay_audience_font_zones", columnDefinition = "TEXT")
+    private String overlayAudienceFontZones;
+
+    /** JSON map of main overlay text zones → font preset id */
+    @Column(name = "overlay_main_font_zones", columnDefinition = "TEXT")
+    private String overlayMainFontZones;
+
+    @Column(name = "overlay_audience_layout", length = 48)
+    @Builder.Default
+    private String overlayAudienceLayout = "classic";
 
     @PrePersist
     protected void onCreate() {

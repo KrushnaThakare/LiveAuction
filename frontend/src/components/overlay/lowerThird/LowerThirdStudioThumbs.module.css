@@ -47,6 +47,21 @@
   box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.5), 0 0 24px rgba(6, 182, 212, 0.2);
 }
 
+.thumbAudGold {
+  background: linear-gradient(145deg, #0f172a, #1e3a8a);
+  border-bottom: 3px solid #ffc72c;
+}
+
+.thumbAudHeritage {
+  background: linear-gradient(90deg, #2a0a10, #5c1a28);
+  border-bottom: 3px solid #fda4af;
+}
+
+.thumbAudNeon {
+  background: linear-gradient(180deg, #050510, #0c1228);
+  box-shadow: inset 0 0 0 1px #22d3ee;
+}
+
 .mockBar {
   height: 28%;
   margin-top: auto;

@@ -16,6 +16,8 @@ public class BroadcastSettingsDto {
     private Boolean publicViewShowUnsold;
     private Boolean publicViewShowRemaining;
     private String overlayAudienceBackgroundUrl;
+    private String overlayAudienceSponsorImageUrl;
+    private String overlayAudienceSponsorName;
     private Integer overlayMainScalePercent;
     private String overlayDisplayFont;
     private String overlayMainLayout;
@@ -31,6 +33,7 @@ public class BroadcastSettingsDto {
     private Boolean overlayShowPlayerTransition;
     private Boolean overlayShowBidPop;
     private Boolean overlayShowSquadFormation;
+    private Boolean overlayShowAudienceGavel;
     private Integer maxSquadSize;
     private Boolean tokenEnabled;
     private String overlaySecretToken;
@@ -60,4 +63,7 @@ public class BroadcastSettingsDto {
     private String overlayAudienceMutedColor;
     private String overlayAudienceNameBlockBg;
     private String overlayAudienceNameBlockAccent;
+    private String overlayAudienceFontZones;
+    private String overlayMainFontZones;
+    private String overlayAudienceLayout;
 }
