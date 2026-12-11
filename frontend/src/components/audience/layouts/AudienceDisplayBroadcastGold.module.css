@@ -171,37 +171,21 @@
   justify-content: flex-end;
 }
 
-.ribbonRow {
-  position: relative;
-  margin-bottom: 4px;
-  min-height: 28px;
-}
-
-.ribbonAccent {
-  height: 22px;
-  width: 72%;
-  max-width: 420px;
-  background: linear-gradient(105deg, #f5d76e 0%, #d4a017 42%, #f5d76e 100%);
-  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
-  box-shadow: 0 4px 16px rgba(245, 215, 110, 0.35);
-}
-
 .grade {
-  position: absolute;
-  left: 0;
-  top: -4px;
   display: inline-block;
   padding: 6px 14px;
   background: linear-gradient(180deg, #f5d76e, #c9a227);
   color: #1a1200;
-  font-size: clamp(11px, 0.9vw, 14px);
+  font-size: clamp(12px, 1vw, 17px);
   font-weight: 1000;
   text-transform: uppercase;
-  z-index: 1;
 }
 
-.nameBelow {
-  padding: 8px 4px 6px;
+.nameBlock {
+  margin-top: 8px;
+  padding: 14px 18px;
+  background: linear-gradient(105deg, #f5d76e 0%, #d4a017 42%, #f5d76e 100%);
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
 }
 
 .first {
@@ -230,7 +214,7 @@
   margin: 10px 0 0;
   padding: 10px 12px;
   background: rgba(15, 23, 42, 0.85);
-  font-size: clamp(12px, 0.95vw, 16px);
+  font-size: clamp(14px, 1.2vw, 22px);
   font-weight: 900;
   text-transform: uppercase;
   color: var(--audience-text, #fff);
