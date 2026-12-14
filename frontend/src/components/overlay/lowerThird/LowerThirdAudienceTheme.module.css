@@ -55,6 +55,29 @@
 }
 .neon .bidAmt { color: #67e8f9; }
 
+.premier {
+  background: linear-gradient(105deg, #070b1b 0%, #151b38 38%, #1c1040 72%, #070b1b 100%);
+  border: 2px solid rgba(255, 211, 106, 0.55);
+  box-shadow:
+    0 0 36px rgba(139, 92, 246, 0.25),
+    0 16px 48px rgba(0, 0, 0, 0.55),
+    inset 0 0 28px rgba(255, 211, 106, 0.06);
+}
+
+.premier .kicker,
+.premier .rolePill { color: #c4b5fd; }
+.premier .name { color: #fff; }
+.premier .bidAmt {
+  color: #ffe5a0;
+  text-shadow: 0 0 22px rgba(255, 211, 106, 0.45);
+}
+.premier .teamName {
+  background: linear-gradient(180deg, #ffe5a0, #f5b942);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .photoCol {
   display: flex;
   align-items: center;

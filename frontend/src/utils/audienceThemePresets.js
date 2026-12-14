@@ -82,6 +82,31 @@ export const AUDIENCE_THEME_PRESETS = {
       trophyGold: '#f472b6',
     },
   },
+  'league-premier': {
+    label: 'League premier',
+    colors: {
+      overlayAudienceTextColor: '#f2f4f8',
+      overlayAudienceAccentColor: '#ffd36a',
+      overlayAudienceBidColor: '#ffe5a0',
+      overlayAudienceMutedColor: '#aab0c4',
+      overlayAudienceNameBlockBg: '#151b38',
+      overlayAudienceNameBlockAccent: '#f5b942',
+    },
+    backgroundColor: '#070b1b',
+    backgroundLayers: [
+      'radial-gradient(ellipse 85% 60% at 50% 25%, rgba(117, 70, 200, 0.35), transparent 58%)',
+      'linear-gradient(180deg, rgba(7, 11, 27, 0.35) 0%, rgba(7, 11, 27, 0.92) 72%)',
+      'url("/audience-themes/league-premier.svg") center / cover no-repeat',
+    ],
+    gavel: {
+      soldAccent: '#ffd36a',
+      unsoldAccent: '#f87171',
+      soldBg: 'radial-gradient(ellipse at center, rgba(24, 16, 48, 0.97) 0%, rgba(7, 11, 27, 0.98) 100%)',
+      unsoldBg: 'radial-gradient(ellipse at center, rgba(48, 8, 20, 0.97) 0%, rgba(12, 4, 10, 0.98) 100%)',
+      confetti: ['#ffd36a', '#8b5cf6', '#ffffff'],
+      trophyGold: '#ffd36a',
+    },
+  },
   'broadcast-gold': {
     label: 'Broadcast gold',
     colors: {

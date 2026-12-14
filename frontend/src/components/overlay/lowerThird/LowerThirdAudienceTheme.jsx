@@ -30,7 +30,8 @@ export default function LowerThirdAudienceTheme({
   const teamKey = auction?.highestBidderTeamId || auction?.highestBidderTeamName || 'none';
   const themeClass = theme === 'heritage-panel' ? s.heritage
     : theme === 'neon-grid' ? s.neon
-      : s.gold;
+      : theme === 'league-premier' ? s.premier
+        : s.gold;
 
   return (
     <section

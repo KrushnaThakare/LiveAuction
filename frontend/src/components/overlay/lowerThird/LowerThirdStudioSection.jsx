@@ -13,6 +13,7 @@ const THUMB_CLASS = {
   ltThumbAudGold: thumb.thumbAudGold,
   ltThumbAudHeritage: thumb.thumbAudHeritage,
   ltThumbAudNeon: thumb.thumbAudNeon,
+  ltThumbAudPremier: thumb.thumbAudPremier,
 };
 
 const LOWER_THIRD_STUDIO_LAYOUTS = [...MAIN_AUDIENCE_MATCHED_LAYOUTS, ...LOWER_THIRD_PREMIUM_LAYOUTS];

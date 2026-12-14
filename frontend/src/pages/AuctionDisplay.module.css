@@ -93,6 +93,10 @@
   background-color: #0f172a;
 }
 
+.layout_league_premier.screen {
+  background-color: #070b1b;
+}
+
 .resultLayer_heritage_panel {
   background:
     radial-gradient(circle at 50% 44%, rgba(212, 175, 55, 0.14), transparent 40%),
@@ -126,6 +130,18 @@
 .resultLayer_broadcast_gold .resultTitle {
   color: #f5d76e;
   text-shadow: 0 0 52px rgba(245, 215, 110, 0.48);
+}
+
+.resultLayer_league_premier {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(117, 70, 200, 0.2), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255, 211, 106, 0.12), transparent 42%),
+    rgba(7, 11, 27, 0.45);
+}
+
+.resultLayer_league_premier .resultTitle {
+  color: #ffd36a;
+  text-shadow: 0 0 48px rgba(255, 211, 106, 0.5);
 }
 
 .resultCardThemed {
