@@ -25,6 +25,14 @@ export const MAIN_AUDIENCE_MATCHED_LAYOUTS = [
     thumbClass: 'ltThumbAudNeon',
     audienceTheme: 'neon-grid',
   },
+  {
+    id: 'main-league-premier',
+    label: 'League premier',
+    subtitle: 'Audience match',
+    description: 'Purple-gold cinematic bar — pairs with Audience “League premier”.',
+    thumbClass: 'ltThumbAudPremier',
+    audienceTheme: 'league-premier',
+  },
 ];
 
 export function isMainAudienceMatchedLayout(layoutId) {

@@ -25,6 +25,12 @@ export const AUDIENCE_DISPLAY_LAYOUTS = [
     description: 'TV gold slash nameplate, split bid/team panel, stats ticker.',
     thumbClass: 'audThumbGold',
   },
+  {
+    id: 'league-premier',
+    label: 'League premier',
+    description: 'Cinematic stage: live queue, podium portrait, bidding team showcase.',
+    thumbClass: 'audThumbPremier',
+  },
 ];
 
 export function resolveAudienceLayoutId(config) {

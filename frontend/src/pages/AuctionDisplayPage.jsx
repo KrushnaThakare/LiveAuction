@@ -313,6 +313,7 @@ export default function AuctionDisplayPage() {
       )}
       <div className={`${styles.shell} ${audienceLayout !== 'classic' ? styles.shellFlex : ''} ${showCinematicLayer ? styles.shellDuringCinematic : ''} ${audienceMode === 'squadBoard' || audienceMode === 'tournamentLogo' ? styles.shellHidden : ''}`}>
         <AudienceDisplayRouter
+          tournamentId={tid}
           config={config}
           title={title}
           sponsor={sponsorName}
