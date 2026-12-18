@@ -29,6 +29,7 @@ import OverlayBreakScreenPage from './pages/OverlayBreakScreenPage';
 import OverlayTopSoldPage from './pages/OverlayTopSoldPage';
 import OverlayTournamentLogoPage from './pages/OverlayTournamentLogoPage';
 import OverlayCountdownPage from './pages/OverlayCountdownPage';
+import OverlayPlayerRibbonPrototypePage from './pages/OverlayPlayerRibbonPrototypePage';
 import AuctionDisplayPage from './pages/AuctionDisplayPage';
 import AuctionDisplayErrorBoundary from './components/overlay/AuctionDisplayErrorBoundary';
 import BroadcastControlPage from './pages/BroadcastControlPage';
@@ -96,6 +97,8 @@ function AppRoutes() {
       <Route path="/overlay/top-sold" element={<OverlayTopSoldPage />} />
       <Route path="/overlay/tournament-logo" element={<OverlayTournamentLogoPage />} />
       <Route path="/overlay/countdown" element={<OverlayCountdownPage />} />
+      {/* Visual prototype only — not wired to auction realtime */}
+      <Route path="/overlay/prototype/player-ribbon" element={<OverlayPlayerRibbonPrototypePage />} />
       <Route path="/auction-display" element={<AuctionDisplayErrorBoundary><AuctionDisplayPage /></AuctionDisplayErrorBoundary>} />
       <Route path="/display-screen" element={<AuctionDisplayErrorBoundary><AuctionDisplayPage /></AuctionDisplayErrorBoundary>} />
 
