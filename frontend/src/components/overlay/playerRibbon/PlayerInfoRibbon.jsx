@@ -1,46 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import s from './PlayerInfoRibbon.module.css';
 
 const DEFAULT_CURRENCY = '₹';
 
 function formatMoney(value, currency = DEFAULT_CURRENCY) {
   const n = Number(value || 0);
-  const formatted = n.toLocaleString('en-IN');
-  return `${currency}${formatted}`;
+  return `${currency}${n.toLocaleString('en-IN')}`;
 }
 
-function SegmentedRing({ active }) {
-  /* Concentric segmented rings — navy / silver / subtle red accents */
+function normalizeStatus(biddingStatus) {
+  const raw = String(biddingStatus || 'idle').trim().toUpperCase();
+  if (raw === 'LIVE' || raw === 'BIDDING' || raw === 'ACTIVE') return 'LIVE';
+  if (raw === 'SOLD') return 'SOLD';
+  if (raw === 'UNSOLD') return 'UNSOLD';
+  return 'IDLE';
+}
+
+function SegmentedRing({ mode, uid }) {
+  const metalId = `${uid}-metal`;
+  const glowId = `${uid}-glow`;
+  const isLive = mode === 'LIVE';
+  const isSold = mode === 'SOLD';
+
   const segments = [
-    { r: 46, dashes: '7 4.2', stroke: active ? '#c5ced9' : '#9aa6b8', width: 1.35, opacity: 0.95 },
-    { r: 42.5, dashes: '3.2 2.8', stroke: '#0a1628', width: 2.1, opacity: 1 },
-    { r: 39.2, dashes: '5.5 3.5', stroke: active ? '#c41e3a' : '#8a96a8', width: 1.1, opacity: active ? 0.85 : 0.55 },
-    { r: 48.2, dashes: '2 6.5', stroke: '#e8eef6', width: 0.7, opacity: 0.7 },
+    { r: 46.2, dashes: '6.8 3.6', stroke: isSold ? '#ffe08a' : '#e8eef8', width: 1.5, opacity: 0.98 },
+    { r: 42.6, dashes: '2.8 2.4', stroke: '#071428', width: 2.4, opacity: 1 },
+    {
+      r: 39.4,
+      dashes: '5.2 3.2',
+      stroke: isSold ? '#2ee59d' : isLive ? '#ff2d4a' : '#9eb0c8',
+      width: 1.35,
+      opacity: isLive || isSold ? 0.95 : 0.55,
+    },
+    { r: 48.4, dashes: '1.8 5.8', stroke: isSold ? '#f5c542' : '#ff6a2a', width: 0.9, opacity: 0.85 },
   ];
 
   return (
-    <svg className={`${s.ringSvg} ${active ? s.active : ''}`} viewBox="0 0 100 100" aria-hidden>
+    <svg
+      className={`${s.ringSvg} ${isLive ? s.live : ''} ${isSold ? s.sold : ''}`}
+      viewBox="0 0 100 100"
+      aria-hidden
+    >
       <defs>
-        <linearGradient id="pirRingMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#f2f5f9" />
-          <stop offset="45%" stopColor="#a8b4c4" />
-          <stop offset="100%" stopColor="#6d7a8c" />
+        <linearGradient id={metalId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="40%" stopColor={isSold ? '#ffe08a' : '#c8d4e4'} />
+          <stop offset="100%" stopColor={isSold ? '#d4a017' : '#6d7f96'} />
         </linearGradient>
-        <radialGradient id="pirRingGlow" cx="50%" cy="45%" r="55%">
-          <stop offset="70%" stopColor="rgba(196,30,58,0)" />
-          <stop offset="100%" stopColor={active ? 'rgba(196,30,58,0.35)' : 'rgba(197,206,217,0.18)'} />
+        <radialGradient id={glowId} cx="50%" cy="45%" r="55%">
+          <stop offset="68%" stopColor="rgba(0,0,0,0)" />
+          <stop
+            offset="100%"
+            stopColor={isSold ? 'rgba(245,197,66,0.5)' : isLive ? 'rgba(255,45,74,0.48)' : 'rgba(120,170,255,0.28)'}
+          />
         </radialGradient>
       </defs>
-      <circle cx="50" cy="50" r="49" fill="url(#pirRingGlow)" />
-      <circle
-        cx="50"
-        cy="50"
-        r="47.4"
-        fill="none"
-        stroke="url(#pirRingMetal)"
-        strokeWidth="1.6"
-        opacity="0.9"
-      />
+      <circle cx="50" cy="50" r="49" fill={`url(#${glowId})`} />
+      <circle cx="50" cy="50" r="47.5" fill="none" stroke={`url(#${metalId})`} strokeWidth="2" opacity="0.95" />
       {segments.map((seg, i) => (
         <circle
           key={i}
@@ -51,21 +67,20 @@ function SegmentedRing({ active }) {
           stroke={seg.stroke}
           strokeWidth={seg.width}
           strokeDasharray={seg.dashes}
-          strokeLinecap="butt"
           opacity={seg.opacity}
-          transform={`rotate(${i * 12} 50 50)`}
+          transform={`rotate(${i * 14} 50 50)`}
         />
       ))}
       {[0, 90, 180, 270].map((deg) => (
         <line
           key={deg}
           x1="50"
-          y1="3.2"
+          y1="2.6"
           x2="50"
-          y2="7.8"
-          stroke={active && deg === 0 ? '#e8364f' : '#e8eef6'}
-          strokeWidth="1.4"
-          opacity="0.85"
+          y2="8.2"
+          stroke={isSold ? '#ffe08a' : isLive ? '#ff2d4a' : '#f4f7fb'}
+          strokeWidth="1.6"
+          opacity="0.95"
           transform={`rotate(${deg} 50 50)`}
         />
       ))}
@@ -74,17 +89,19 @@ function SegmentedRing({ active }) {
 }
 
 /**
- * Presentational lower-third player info ribbon.
- * Props mirror the eventual live API shape — prototype uses dummy values.
+ * Presentational lower-third player info ribbon (prototype).
  *
  * @param {string} playerName
  * @param {string|null} playerImage
  * @param {number|string} basePrice
  * @param {number|string} currentBid
  * @param {string} [currency='₹']
- * @param {'idle'|'bidding'|'sold'|'unsold'|string} [biddingStatus='idle']
- * @param {string|number} [playerKey] — change remounts enter animation
- * @param {boolean} [exiting] — controlled exit (optional)
+ * @param {'LIVE'|'SOLD'|'UNSOLD'|'IDLE'|string} [biddingStatus='LIVE']
+ * @param {number|string} [soldPrice] — final price when SOLD (falls back to currentBid)
+ * @param {string} [buyingTeamName] — winning team when SOLD
+ * @param {string} [teamName] — alias for buyingTeamName
+ * @param {string|number} [playerKey]
+ * @param {boolean} [exiting]
  * @param {string} [className]
  */
 export default function PlayerInfoRibbon({
@@ -93,20 +110,26 @@ export default function PlayerInfoRibbon({
   basePrice = 0,
   currentBid = 0,
   currency = DEFAULT_CURRENCY,
-  biddingStatus = 'idle',
+  biddingStatus = 'LIVE',
+  soldPrice,
+  buyingTeamName,
+  teamName,
   playerKey,
   exiting = false,
   className = '',
 }) {
-  const isActive = biddingStatus === 'bidding' || biddingStatus === 'ACTIVE' || biddingStatus === 'active';
-  const isSold = biddingStatus === 'sold' || biddingStatus === 'SOLD';
-  const isUnsold = biddingStatus === 'unsold' || biddingStatus === 'UNSOLD';
+  const uid = useId().replace(/:/g, '');
+  const mode = normalizeStatus(biddingStatus);
+  const isLive = mode === 'LIVE';
+  const isSold = mode === 'SOLD';
+  const isUnsold = mode === 'UNSOLD';
+  const winner = buyingTeamName || teamName || '';
+  const finalPrice = soldPrice != null ? soldPrice : currentBid;
 
   const [bidFlash, setBidFlash] = useState(false);
   const [bidPopKey, setBidPopKey] = useState(0);
   const prevBid = useRef(null);
 
-  // Bid bump → brief highlight via timeout (external timer), skip first paint
   useEffect(() => {
     if (prevBid.current == null) {
       prevBid.current = currentBid;
@@ -125,27 +148,43 @@ export default function PlayerInfoRibbon({
     };
   }, [currentBid]);
 
-  const bidLabel = isSold ? 'Sold for' : isUnsold ? 'Result' : 'Current bid';
-  const bidDisplay = isUnsold ? 'UNSOLD' : formatMoney(currentBid, currency);
-  const statusHint = isSold
-    ? 'Sold'
-    : isUnsold
-      ? 'Unsold'
-      : isActive
-        ? 'Live bidding'
-        : 'Stand by';
+  let rightKicker = 'Current bid';
+  let rightAmount = formatMoney(currentBid, currency);
+  let statusHint = 'Stand by';
+  if (isLive) {
+    statusHint = 'Live bidding';
+  } else if (isSold) {
+    rightKicker = 'Sold for';
+    rightAmount = formatMoney(finalPrice, currency);
+    statusHint = 'Sold';
+  } else if (isUnsold) {
+    rightKicker = 'Result';
+    rightAmount = 'UNSOLD';
+    statusHint = 'Unsold';
+  }
 
   const rootClass = [
     s.root,
+    isLive ? s.isLive : '',
+    isSold ? s.isSold : '',
     exiting ? s.exit : s.enter,
     className,
+  ].filter(Boolean).join(' ');
+
+  const rightClass = [
+    s.side,
+    s.sideRight,
+    isLive ? s.live : '',
+    isSold ? s.sold : '',
+    isUnsold ? s.unsold : '',
+    bidFlash && isLive ? s.bidFlash : '',
   ].filter(Boolean).join(' ');
 
   return (
     <div
       className={rootClass}
       aria-live="polite"
-      data-status={biddingStatus}
+      data-status={mode}
       data-player-key={playerKey ?? undefined}
     >
       <div className={s.stage}>
@@ -158,7 +197,7 @@ export default function PlayerInfoRibbon({
 
         <div className={s.center}>
           <div className={s.portraitStack}>
-            <SegmentedRing active={isActive} />
+            <SegmentedRing mode={mode} uid={uid} />
             <div className={s.photoDisc}>
               {playerImage ? (
                 <img src={playerImage} alt="" />
@@ -170,23 +209,24 @@ export default function PlayerInfoRibbon({
           </div>
           <div className={s.namePlate}>
             <h2 className={s.playerName} title={playerName}>{playerName}</h2>
-            <div className={`${s.statusHint} ${isActive ? s.live : ''}`}>{statusHint}</div>
+            <div
+              className={`${s.statusHint} ${isLive ? s.live : ''} ${isSold ? s.sold : ''}`}
+            >
+              {statusHint}
+            </div>
           </div>
         </div>
 
-        <div
-          className={[
-            s.side,
-            s.sideRight,
-            isActive || isSold ? s.active : '',
-            bidFlash ? s.bidFlash : '',
-          ].filter(Boolean).join(' ')}
-        >
-          <span className={s.kicker}>{bidLabel}</span>
+        <div className={rightClass}>
+          {isSold && <span className={s.soldBadge}>Sold</span>}
+          <span className={s.kicker}>{rightKicker}</span>
           <div className={s.bidAmountWrap}>
-            <strong key={bidPopKey} className={`${s.bidAmount} ${bidPopKey > 0 ? s.bidPop : ''}`}>
-              {bidDisplay}
+            <strong key={bidPopKey} className={`${s.bidAmount} ${bidPopKey > 0 && isLive ? s.bidPop : ''}`}>
+              {rightAmount}
             </strong>
+            {isSold && winner ? (
+              <div className={s.teamName} title={winner}>{winner}</div>
+            ) : null}
           </div>
         </div>
       </div>
