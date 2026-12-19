@@ -377,21 +377,6 @@ export default function AuctionDisplayPage() {
         </section>
       )}
 
-      {showGavel && (
-        <GavelOverlay
-          key={soldOverlay.sessionKey}
-          verdict={soldOverlay.verdict}
-          name={soldOverlay.name}
-          team={soldOverlay.team}
-          teamLogo={soldOverlay.teamLogo}
-          amount={soldOverlay.amount}
-          squadPick={soldOverlay.squadPick}
-          gavelTheme={gavelTheme}
-          duration={soldOverlay.verdict === 'SOLD' ? GAVEL_SOLD_MS : GAVEL_UNSOLD_MS}
-          onComplete={soldOverlay.verdict === 'SOLD' ? handleGavelComplete : dismissOverlay}
-        />
-      )}
-
       {showRecordBreak && (
         <RecordBreakOverlay
           key={`record-${soldOverlay.sessionKey}`}
@@ -460,6 +445,22 @@ export default function AuctionDisplayPage() {
       )}
       </div>
       </div>
+
+      {showGavel && (
+        <GavelOverlay
+          key={soldOverlay.sessionKey}
+          verdict={soldOverlay.verdict}
+          name={soldOverlay.name}
+          team={soldOverlay.team}
+          teamLogo={soldOverlay.teamLogo}
+          amount={soldOverlay.amount}
+          squadPick={soldOverlay.squadPick}
+          gavelTheme={gavelTheme}
+          large
+          duration={soldOverlay.verdict === 'SOLD' ? GAVEL_SOLD_MS : GAVEL_UNSOLD_MS}
+          onComplete={soldOverlay.verdict === 'SOLD' ? handleGavelComplete : dismissOverlay}
+        />
+      )}
     </main>
   );
 }
