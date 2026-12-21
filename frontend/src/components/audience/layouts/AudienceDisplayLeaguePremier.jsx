@@ -1,10 +1,10 @@
-import { Gavel } from 'lucide-react';
+import { Gavel, UserRound } from 'lucide-react';
+import { driveImg } from '../../../utils/driveImage';
 import { resolveUrl } from '../../../utils/resolveUrl';
 import { getRoleShortLabel } from '../../../utils/formatters';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
-import AudiencePlayerPhoto from '../AudiencePlayerPhoto';
-import AudienceVerdictPanel from '../AudienceVerdictPanel';
 import { audiencePoolStats } from '../../../utils/audienceDisplayShared';
+import LeaguePremierSoldCelebrate from '../LeaguePremierSoldCelebrate';
 import s from './AudienceDisplayLeaguePremier.module.css';
 
 const DEFAULT_STAGE_BG = '/audience-themes/league-premier/arena-stage.jpg';
@@ -28,16 +28,24 @@ export default function AudienceDisplayLeaguePremier({
   config,
   playerPool,
   bidPopToken,
+  categorySlot,
+  ageSlot,
+  namePlate,
   status,
   money,
+  audienceGavelEnabled = true,
+  soldCelebrateKey = null,
 }) {
   const pool = audiencePoolStats([], playerPool);
   const position = currentPlayerIndex(pool);
-  const showVerdict = status === 'SOLD' || status === 'UNSOLD';
+  const isSold = status === 'SOLD';
+  const isUnsold = status === 'UNSOLD';
   const teamLabel = auction?.highestBidderTeamName || '';
   const hasBidder = Boolean(teamLabel && (auction?.highestBidderTeamId || team?.id));
   const teamKey = `${auction?.highestBidderTeamId || ''}-${teamLabel}`;
-  const roleLabel = getRoleShortLabel(player?.role, config?.playerRoles);
+
+  const soldCelebrate = !audienceGavelEnabled && Boolean(soldCelebrateKey) && isSold;
+  const portraitSpin = soldCelebrate;
 
   const customBg = config?.overlayAudienceBackgroundUrl
     ? resolveUrl(config.overlayAudienceBackgroundUrl)
@@ -46,54 +54,23 @@ export default function AudienceDisplayLeaguePremier({
     '--lp-stage-image': `url(${customBg || DEFAULT_STAGE_BG})`,
   };
 
-  let teamBody;
-  if (showVerdict) {
-    teamBody = (
-      <AudienceVerdictPanel
-        status={status}
-        playerName={player?.name}
-        teamName={auction?.highestBidderTeamName || team?.name}
-        teamLogoUrl={team?.logoUrl}
-        amount={auction?.currentBid}
-        formatAmount={money}
-      />
-    );
-  } else if (hasBidder) {
-    teamBody = (
-      <div className={s.teamShowcase}>
-        <div className={s.teamLogoBox}>
-          {team?.logoUrl ? (
-            <img className={s.teamLogo} src={resolveUrl(team.logoUrl)} alt="" />
-          ) : (
-            <div className={s.teamLogoFallback}>{teamLabel[0]}</div>
-          )}
-        </div>
-        <div className={s.teamText}>
-          <span className={s.teamLabel}>Bidding team</span>
-          <span className={s.teamTitle}>{teamLabel}</span>
-        </div>
-      </div>
-    );
-  } else {
-    teamBody = (
-      <div className={s.teamShowcase}>
-        <div className={s.teamLogoBox}>
-          <div className={s.teamLogoPlaceholder} aria-hidden />
-        </div>
-        <div className={s.teamText}>
-          <span className={s.teamLabel}>Bidding team</span>
-          <span className={`${s.teamTitle} ${s.teamTitleMuted}`}>Waiting for first bid</span>
-        </div>
-      </div>
-    );
-  }
+  const photoSrc = player?.imageUrl
+    ? (driveImg(player.imageUrl) || resolveUrl(player.imageUrl))
+    : null;
+
+  const detailRows = [
+    { label: categorySlot?.label || 'Category', value: categorySlot?.value },
+    { label: 'Role', value: getRoleShortLabel(player?.role, config?.playerRoles) },
+    { label: 'Base price', value: money(player?.basePrice) },
+    { label: ageSlot?.label || 'Detail', value: ageSlot?.value },
+  ];
 
   return (
     <div className={s.root}>
       <h1 className={s.visuallyHidden}>Live auction — {player?.name || 'player'}</h1>
 
       <div className={s.stageScaler}>
-        <div className={s.stage16x9} style={stageStyle}>
+        <div className={`${s.stage16x9} ${isUnsold ? s.stageUnsold : ''}`} style={stageStyle}>
           <div className={s.stageReadability} aria-hidden />
           <div className={s.playerSpotlight} aria-hidden />
 
@@ -133,18 +110,35 @@ export default function AudienceDisplayLeaguePremier({
                 {position.total ? `${position.current} / ${position.total}` : '—'}
               </p>
             </div>
+
+            <div className={s.playerDetails}>
+              <h2 className={s.detailName}>
+                {namePlate?.lead ? <span className={s.detailNameLead}>{namePlate.lead} </span> : null}
+                <span>{namePlate?.tail || player?.name || '—'}</span>
+              </h2>
+              <ul className={s.detailList}>
+                {detailRows.map((row) => (
+                  <li key={row.label} className={s.detailRow}>
+                    <span className={s.detailLabel}>{row.label}</span>
+                    <span className={s.detailValue} title={String(row.value || '')}>{row.value || '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </aside>
 
-          <div className={s.portraitSlot} key={player?.id || player?.name}>
-            <AudiencePlayerPhoto
-              player={player}
-              variant="portrait"
-              sizes="large"
-              frameClassName={s.portraitFrame}
-            />
+          <div
+            className={`${s.portraitSlot} ${portraitSpin ? s.portraitSpin : ''}`}
+            key={player?.id || player?.name}
+          >
+            {photoSrc ? (
+              <img className={s.portraitImg} src={photoSrc} alt={player?.name || 'Player'} />
+            ) : (
+              <p className={s.portraitFallback}><UserRound size={120} /></p>
+            )}
           </div>
 
-          {!showVerdict ? (
+          {!isSold && !isUnsold ? (
             <div className={s.bidPlinth}>
               <Gavel size={18} className={s.bidIcon} aria-hidden />
               <span className={s.bidLabel}>Current bid</span>
@@ -158,20 +152,48 @@ export default function AudienceDisplayLeaguePremier({
             </div>
           ) : null}
 
-          <div className={s.identityCard}>
-            <div className={s.identityMain}>
-              <h2 className={s.heroName}>{player?.name || '—'}</h2>
-              <span className={s.roleCapsule}>{roleLabel}</span>
-            </div>
-            <div className={s.baseColumn}>
-              <span className={s.baseKicker}>Base price</span>
-              <strong className={s.baseValue}>{money(player?.basePrice)}</strong>
-            </div>
+          <div className={s.teamFloat} key={teamKey}>
+            {isSold && hasBidder ? (
+              <>
+                <div className={s.teamLogoBare}>
+                  {team?.logoUrl ? (
+                    <img src={resolveUrl(team.logoUrl)} alt="" />
+                  ) : (
+                    <span>{teamLabel[0]}</span>
+                  )}
+                </div>
+                <div className={s.teamBareText}>
+                  <span className={s.teamBareKicker}>Winning team</span>
+                  <span className={s.teamBareName}>{teamLabel}</span>
+                </div>
+              </>
+            ) : hasBidder ? (
+              <>
+                <div className={s.teamLogoBare}>
+                  {team?.logoUrl ? (
+                    <img src={resolveUrl(team.logoUrl)} alt="" />
+                  ) : (
+                    <span>{teamLabel[0]}</span>
+                  )}
+                </div>
+                <div className={s.teamBareText}>
+                  <span className={s.teamBareKicker}>Bidding team</span>
+                  <span className={s.teamBareName}>{teamLabel}</span>
+                </div>
+              </>
+            ) : (
+              <div className={s.teamBareText}>
+                <span className={s.teamBareKicker}>Bidding team</span>
+                <span className={s.teamBareMuted}>Waiting for first bid</span>
+              </div>
+            )}
           </div>
 
-          <div className={s.teamCard} key={showVerdict ? `v-${teamKey}` : teamKey}>
-            {teamBody}
-          </div>
+          <LeaguePremierSoldCelebrate
+            active={soldCelebrate}
+            amount={auction?.currentBid}
+            formatAmount={money}
+          />
         </div>
       </div>
     </div>
