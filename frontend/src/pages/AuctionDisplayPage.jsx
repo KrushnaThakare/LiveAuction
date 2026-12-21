@@ -277,8 +277,8 @@ export default function AuctionDisplayPage() {
   const namePlate = splitNameForPlate(player?.name);
   const audienceLayout = resolveAudienceLayoutId(config);
   const leaguePremierLayout = audienceLayout === 'league-premier';
-  const soldCelebrateKey = !audienceGavelEnabled && inlineVerdictFx?.type === 'SOLD'
-    ? inlineVerdictFx.key
+  const inlineVerdictCelebrate = !audienceGavelEnabled && inlineVerdictFx?.key
+    ? { key: inlineVerdictFx.key, type: inlineVerdictFx.type }
     : null;
   const layoutShellClass = styles[`layout_${audienceLayout.replace(/-/g, '_')}`] || '';
   const resultLayerThemeClass = styles[`resultLayer_${audienceLayout.replace(/-/g, '_')}`] || '';
@@ -343,7 +343,7 @@ export default function AuctionDisplayPage() {
           showStatsIntro={showStatsIntro}
           PlayerStatsPanel={PlayerStatsPanel}
           audienceGavelEnabled={audienceGavelEnabled}
-          soldCelebrateKey={soldCelebrateKey}
+          inlineVerdictCelebrate={inlineVerdictCelebrate}
         />
       </div>
 
