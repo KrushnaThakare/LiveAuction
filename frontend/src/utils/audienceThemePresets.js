@@ -85,18 +85,16 @@ export const AUDIENCE_THEME_PRESETS = {
   'league-premier': {
     label: 'League premier',
     colors: {
-      overlayAudienceTextColor: '#f2f4f8',
-      overlayAudienceAccentColor: '#ffd36a',
-      overlayAudienceBidColor: '#ffe5a0',
-      overlayAudienceMutedColor: '#aab0c4',
-      overlayAudienceNameBlockBg: '#151b38',
-      overlayAudienceNameBlockAccent: '#f5b942',
+      overlayAudienceTextColor: '#e5d9f5',
+      overlayAudienceAccentColor: '#f5a623',
+      overlayAudienceBidColor: '#f5a623',
+      overlayAudienceMutedColor: '#e5d9f5',
+      overlayAudienceNameBlockBg: '#171323',
+      overlayAudienceNameBlockAccent: '#a85bff',
     },
-    backgroundColor: '#070b1b',
+    backgroundColor: '#080710',
     backgroundLayers: [
-      'radial-gradient(ellipse 85% 60% at 50% 25%, rgba(117, 70, 200, 0.35), transparent 58%)',
-      'linear-gradient(180deg, rgba(7, 11, 27, 0.35) 0%, rgba(7, 11, 27, 0.92) 72%)',
-      'url("/audience-themes/league-premier.svg") center / cover no-repeat',
+      'linear-gradient(180deg, #080710, #080710)',
     ],
     gavel: {
       soldAccent: '#ffd36a',
