@@ -1,104 +1,165 @@
+/* League premier — fixed 16:9 stage; UI aligned to arena background art */
+
 .root {
-  position: relative;
+  --lp-bg: #080710;
+  --lp-panel: rgba(23, 19, 35, 0.82);
+  --lp-glow: #7136a5;
+  --lp-neon: #a85bff;
+  --lp-gold: #f5a623;
+  --lp-text: #e5d9f5;
+  --lp-border: #25202f;
+
   flex: 1;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: 0;
-  padding: clamp(10px, 1.2vw, 20px);
-  color: #f2f4f8;
+  padding: clamp(4px, 0.8vw, 12px);
+  background: var(--lp-bg);
+  color: var(--lp-text);
   font-family: var(--audience-font-body, 'Inter', system-ui, sans-serif);
-  overflow: hidden;
 }
 
-.ambient {
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stageScaler {
+  width: 100%;
+  max-width: min(100%, calc((100vh - 24px) * 16 / 9));
+  margin: 0 auto;
+}
+
+.stage16x9 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+  background-color: var(--lp-bg);
+  background-image:
+    linear-gradient(135deg, rgba(113, 54, 165, 0.12) 0%, transparent 42%),
+    linear-gradient(215deg, rgba(168, 91, 255, 0.08) 0%, transparent 38%),
+    var(--lp-stage-image, url('/audience-themes/league-premier/arena-stage.jpg'));
+  background-size: cover, cover, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat;
+}
+
+.stageReadability {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 55% at 50% 22%, rgba(117, 70, 200, 0.38), transparent 58%),
-    radial-gradient(ellipse 60% 40% at 18% 80%, rgba(84, 44, 145, 0.25), transparent 50%),
-    radial-gradient(ellipse 50% 35% at 88% 70%, rgba(139, 92, 246, 0.18), transparent 48%);
-  animation: ambientDrift 18s ease-in-out infinite alternate;
+    linear-gradient(180deg, rgba(8, 7, 16, 0.55) 0%, transparent 14%, transparent 72%, rgba(8, 7, 16, 0.35) 100%),
+    radial-gradient(ellipse 55% 45% at 78% 28%, rgba(8, 7, 16, 0.25), transparent 55%);
 }
 
-@keyframes ambientDrift {
-  from { opacity: 0.85; }
-  to { opacity: 1; }
+.playerSpotlight {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 42%;
+  height: 48%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(168, 91, 255, 0.22), transparent 68%);
+  filter: blur(8px);
 }
 
-.header {
-  position: relative;
-  z-index: 2;
+/* —— Header —— */
+.topBar {
+  position: absolute;
+  z-index: 4;
+  top: 2.2%;
+  left: 2.2%;
+  right: 2.2%;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px 20px;
-  padding: 10px 16px 14px;
-  background: rgba(7, 11, 27, 0.72);
-  border-bottom: 1px solid rgba(255, 211, 106, 0.22);
-  backdrop-filter: blur(8px);
+  gap: 12px;
+  pointer-events: none;
+}
+
+.brand,
+.statsRow,
+.leftRail,
+.panelCard,
+.identityCard,
+.teamCard,
+.bidPlinth {
+  pointer-events: auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .brandLogo {
-  width: clamp(44px, 4vw, 56px);
-  height: clamp(44px, 4vw, 56px);
+  width: clamp(40px, 3.2vw, 52px);
+  height: clamp(40px, 3.2vw, 52px);
   object-fit: contain;
   border-radius: 50%;
-  border: 2px solid rgba(255, 211, 106, 0.45);
+  border: 2px solid rgba(168, 91, 255, 0.45);
+  box-shadow: 0 0 16px rgba(113, 54, 165, 0.35);
 }
 
-.brandIcon {
-  width: 52px;
-  height: 52px;
+.brandSeal {
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ffd36a, #d99a24);
-  color: #1a1200;
-  box-shadow: 0 0 24px rgba(255, 211, 106, 0.35);
+  border: 2px solid var(--lp-neon);
+  color: var(--lp-gold);
+  box-shadow: 0 0 20px rgba(168, 91, 255, 0.4);
 }
 
 .brandTitle {
   margin: 0;
-  font-size: clamp(22px, 2.2vw, 32px);
+  font-size: clamp(18px, 1.65vw, 30px);
   font-weight: 800;
-  color: #fff8e7;
-  line-height: 1.1;
+  color: var(--lp-text);
+  line-height: 1.05;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
 }
 
 .brandSub {
   margin: 2px 0 0;
-  font-size: clamp(16px, 1.35vw, 22px);
+  font-size: clamp(14px, 1.15vw, 22px);
   font-weight: 700;
-  color: #ffd36a;
+  color: var(--lp-gold);
 }
 
-.brandLaurel {
-  font-size: 1.5rem;
-  opacity: 0.85;
-  filter: drop-shadow(0 0 8px rgba(255, 211, 106, 0.4));
-}
-
-.headerStats {
+.statsRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 0;
+  align-items: stretch;
+  gap: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--lp-panel);
+  border: 1px solid var(--lp-border);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 24px rgba(113, 54, 165, 0.2);
 }
 
 .stat {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding: 0 18px;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0 14px;
+  border-right: 1px solid rgba(37, 32, 47, 0.9);
 }
 
 .stat:last-child {
@@ -106,55 +167,63 @@
 }
 
 .statLabel {
-  font-size: clamp(11px, 0.85vw, 14px);
+  font-size: clamp(9px, 0.72vw, 13px);
   font-weight: 600;
-  color: #aab0c4;
+  color: var(--lp-text);
+  opacity: 0.75;
   text-transform: capitalize;
 }
 
 .statValue {
-  font-size: clamp(22px, 2vw, 28px);
+  font-size: clamp(16px, 1.45vw, 26px);
   font-weight: 800;
-  color: #ffd36a;
+  color: var(--lp-gold);
   line-height: 1.1;
 }
 
-.grid {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 17fr) minmax(0, 40fr) minmax(0, 43fr);
-  gap: clamp(10px, 1.2vw, 18px);
-  min-height: 0;
-  padding-top: 12px;
-}
-
-.sidebar {
+/* —— Left rail —— */
+.leftRail {
+  position: absolute;
+  z-index: 3;
+  left: 2.4%;
+  top: 14%;
+  width: 13.5%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.leftSeal {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 166, 35, 0.55);
+  color: var(--lp-gold);
+  background: rgba(8, 7, 16, 0.45);
+  box-shadow: 0 0 20px rgba(113, 54, 165, 0.35);
 }
 
 .livePill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: fit-content;
-  padding: 10px 16px;
+  gap: 8px;
+  padding: 8px 14px;
   border-radius: 999px;
   background: linear-gradient(90deg, #ff3535, #b91c1c);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 0 0 24px rgba(255, 53, 53, 0.45);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(255, 53, 53, 0.45);
 }
 
 .liveDot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #fff;
   animation: livePulse 1.4s ease-in-out infinite;
@@ -162,455 +231,307 @@
 
 @keyframes livePulse {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.65; transform: scale(0.88); }
+  50% { opacity: 0.6; transform: scale(0.88); }
 }
 
-.sideLabel {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #c2c6d5;
-}
-
-.currentIndex {
-  margin: 4px 0 0;
-  font-size: clamp(28px, 2.8vw, 38px);
-  font-weight: 800;
-  color: #fff;
-}
-
-.sideDivider {
-  margin-top: 12px;
-  height: 2px;
-  width: 72%;
-  background: linear-gradient(90deg, #ffd36a, transparent);
-}
-
-.queueHeading {
-  margin: 8px 0 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #aab0c4;
-}
-
-.queueList {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.queueCard {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: rgba(21, 27, 56, 0.82);
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  backdrop-filter: blur(6px);
-}
-
-.queuePhoto {
-  width: 58px;
-  height: 58px;
-  flex-shrink: 0;
+.panelCard {
+  width: 100%;
+  padding: 12px 14px;
   border-radius: 12px;
-  overflow: hidden;
-  background: #0a1026;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  color: #ffd36a;
+  background: var(--lp-panel);
+  border: 1px solid var(--lp-border);
+  border-top: 2px solid rgba(168, 91, 255, 0.45);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 18px rgba(113, 54, 165, 0.25);
 }
 
-.queuePhoto img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.queueName {
+.panelLabel {
   margin: 0;
-  font-size: clamp(14px, 1.1vw, 17px);
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lp-text);
+  opacity: 0.8;
+}
+
+.currentFraction {
+  margin: 6px 0 0;
+  font-size: clamp(22px, 2vw, 34px);
+  font-weight: 800;
   color: #fff;
-  line-height: 1.2;
+  line-height: 1;
 }
 
-.queueRole {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: #aab0c4;
-}
-
-.queueEmpty {
-  font-size: 12px;
-  color: #aab0c4;
-  padding: 8px 4px;
-}
-
-.stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 0;
-  padding-bottom: 8px;
-}
-
-.arch {
+/* —— Center: portrait + bid on built-in podium —— */
+.portraitSlot {
   position: absolute;
-  top: 4%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92%, 420px);
-  height: min(72%, 520px);
-  border: 3px solid rgba(255, 211, 106, 0.55);
-  border-radius: 220px 220px 12px 12px;
-  box-shadow:
-    0 0 60px rgba(255, 211, 106, 0.25),
-    inset 0 0 40px rgba(255, 211, 106, 0.12);
-  pointer-events: none;
-}
-
-.stageGlow {
-  position: absolute;
-  bottom: 18%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70%;
-  height: 40%;
-  background: radial-gradient(ellipse at center, rgba(255, 211, 106, 0.22), transparent 68%);
-  pointer-events: none;
-}
-
-.podium {
-  position: absolute;
-  bottom: 12%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(88%, 380px);
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #2a3058, #0a0e22);
-  box-shadow:
-    0 0 0 4px rgba(255, 211, 106, 0.35),
-    0 12px 32px rgba(0, 0, 0, 0.55),
-    0 0 48px rgba(139, 92, 246, 0.25);
-}
-
-.podium::before,
-.podium::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: linear-gradient(180deg, #1c2044, #070b1b);
-  box-shadow: 0 0 20px rgba(255, 211, 106, 0.2);
-}
-
-.podium::before {
-  bottom: 14px;
-  width: 72%;
-  height: 18px;
-}
-
-.podium::after {
-  bottom: 26px;
-  width: 54%;
-  height: 12px;
-  opacity: 0.85;
-}
-
-.portraitWrap {
-  position: relative;
   z-index: 2;
-  flex: 1;
-  width: 100%;
-  max-width: min(100%, 480px);
-  min-height: 0;
+  left: 50%;
+  top: 10%;
+  width: 26%;
+  height: 58%;
+  transform: translateX(-50%);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  animation: portraitIn 0.55s ease-out both;
+  animation: portraitIn 0.5s ease-out both;
 }
 
 @keyframes portraitIn {
-  from { opacity: 0; transform: scale(0.96) translateY(12px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
 .portraitFrame {
-  width: auto !important;
-  max-width: min(100%, 46vh) !important;
-  height: min(58vh, 560px) !important;
-  min-height: 280px !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-.portraitWrap :global(img) {
+.portraitSlot :global(img) {
+  max-width: 100%;
   max-height: 100%;
   width: auto;
-  max-width: 100%;
+  height: auto;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.65));
 }
 
 .bidPlinth {
-  position: relative;
+  position: absolute;
   z-index: 3;
-  margin-top: -8px;
-  padding: 14px 28px 16px;
+  left: 50%;
+  bottom: 20.5%;
+  transform: translateX(-50%);
+  min-width: 22%;
+  padding: 10px 20px 12px;
   text-align: center;
-  background: linear-gradient(165deg, #151b38, #070b1b);
-  border: 2px solid rgba(255, 211, 106, 0.65);
-  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
-  box-shadow: 0 0 32px rgba(255, 211, 106, 0.28);
+  border-radius: 10px;
+  background: linear-gradient(165deg, rgba(23, 19, 35, 0.94), rgba(8, 7, 16, 0.92));
+  border: 2px solid rgba(245, 166, 35, 0.65);
+  box-shadow:
+    0 0 28px rgba(168, 91, 255, 0.35),
+    inset 0 0 16px rgba(113, 54, 165, 0.2);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
 }
 
 .bidIcon {
-  color: #ffd36a;
-  margin-bottom: 4px;
+  color: var(--lp-gold);
 }
 
 .bidLabel {
   display: block;
-  font-size: clamp(18px, 1.6vw, 24px);
+  font-size: clamp(11px, 0.95vw, 16px);
   font-weight: 700;
-  color: #f2f4f8;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--lp-text);
 }
 
 .bidAmt {
-  font-size: clamp(40px, 4.8vw, 58px) !important;
+  font-size: clamp(26px, 2.8vw, 44px) !important;
   font-weight: 800 !important;
-  color: #ffe5a0 !important;
-  text-shadow: 0 0 28px rgba(255, 211, 106, 0.55);
+  color: var(--lp-gold) !important;
+  text-shadow: 0 0 22px rgba(245, 166, 35, 0.45);
   font-family: var(--audience-font-bid, inherit);
 }
 
-.rightCol {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  min-height: 0;
-}
-
-.playerPanel {
+/* —— Right: identity + team —— */
+.identityCard {
+  position: absolute;
+  z-index: 3;
+  right: 2.5%;
+  top: 12%;
+  width: 37%;
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 12px 20px;
-  align-items: start;
-  padding: 18px 20px;
-  border-radius: 20px;
-  background: rgba(16, 21, 47, 0.88);
-  border: 1px solid rgba(255, 211, 106, 0.28);
+  gap: 10px 16px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--lp-panel);
+  border: 1px solid var(--lp-border);
+  border-top: 2px solid rgba(168, 91, 255, 0.5);
   backdrop-filter: blur(10px);
+  box-shadow: 0 0 24px rgba(113, 54, 165, 0.28);
 }
 
-.playerPanelMain {
+.identityMain {
   min-width: 0;
 }
 
-.playerName {
+.heroName {
   margin: 0;
-  font-size: clamp(32px, 3.6vw, 52px);
+  font-size: clamp(22px, 2.4vw, 40px);
   font-weight: 800;
   line-height: 1.05;
   color: #fff;
   font-family: var(--audience-font-player-name, inherit);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
-.roleBadge {
+.roleCapsule {
   display: inline-block;
-  margin-top: 10px;
-  padding: 8px 18px;
+  margin-top: 8px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: linear-gradient(145deg, #ffe5a0, #f5b942);
-  color: #1a1200;
-  font-size: clamp(14px, 1.1vw, 18px);
+  background: linear-gradient(145deg, #f5a623, #c97f12);
+  color: #1a0a00;
+  font-size: clamp(11px, 0.9vw, 15px);
   font-weight: 800;
 }
 
-.baseBlock {
+.baseColumn {
   text-align: right;
-  padding-left: 16px;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  padding-left: 12px;
+  border-left: 1px solid var(--lp-border);
 }
 
-.baseLabel {
+.baseKicker {
   display: block;
-  font-size: clamp(16px, 1.25vw, 21px);
+  font-size: clamp(11px, 0.95vw, 16px);
   font-weight: 600;
-  color: #f2f4f8;
+  color: var(--lp-text);
 }
 
-.baseAmt {
+.baseValue {
   display: block;
   margin-top: 4px;
-  font-size: clamp(36px, 3.5vw, 54px);
+  font-size: clamp(24px, 2.2vw, 38px);
   font-weight: 800;
-  color: #ffd36a;
+  color: var(--lp-gold);
   line-height: 1;
 }
 
-.teamPanel {
-  flex: 1;
-  min-height: clamp(200px, 28vh, 320px);
-  display: flex;
-  align-items: stretch;
-  border-radius: 32px;
+.teamCard {
+  position: absolute;
+  z-index: 3;
+  right: 2.5%;
+  top: 34%;
+  bottom: 8%;
+  width: 37%;
+  border-radius: 22px;
+  background: var(--lp-panel);
+  border: 2px solid rgba(245, 166, 35, 0.45);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 36px rgba(113, 54, 165, 0.35),
+    inset 0 0 24px rgba(168, 91, 255, 0.06);
+  animation: teamIn 0.45s ease-out both;
   overflow: hidden;
-  animation: teamFade 0.45s ease-out both;
+  display: flex;
 }
 
-.teamPanel > * {
-  width: 100%;
-}
-
-@keyframes teamFade {
+@keyframes teamIn {
   from { opacity: 0; transform: scale(0.98); }
   to { opacity: 1; transform: scale(1); }
 }
 
-.teamShowcase,
-.teamWaiting {
+.teamCard > * {
   flex: 1;
+  width: 100%;
+}
+
+.teamShowcase {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2vw, 28px);
-  padding: clamp(20px, 2.5vw, 32px);
-  background: linear-gradient(135deg, rgba(21, 27, 56, 0.95), rgba(10, 16, 38, 0.98));
-  border: 2px solid rgba(255, 211, 106, 0.55);
-  border-radius: 32px;
-  box-shadow:
-    0 0 48px rgba(255, 211, 106, 0.15),
-    inset 0 0 32px rgba(255, 211, 106, 0.06);
+  gap: clamp(12px, 1.5vw, 22px);
+  padding: clamp(16px, 2vw, 28px);
+  height: 100%;
 }
 
-.teamWaiting .teamName {
-  font-size: clamp(24px, 2.5vw, 36px);
-  color: #c2c6d5;
-}
-
-.teamLogoWrap {
+.teamLogoBox {
   flex-shrink: 0;
 }
 
 .teamLogo,
-.teamLogoFb {
-  width: clamp(140px, 14vw, 200px);
-  height: clamp(140px, 14vw, 200px);
+.teamLogoFallback,
+.teamLogoPlaceholder {
+  width: clamp(100px, 10vw, 168px);
+  height: clamp(100px, 10vw, 168px);
   object-fit: contain;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
 }
 
-.teamLogoFb {
+.teamLogoFallback {
   display: grid;
   place-items: center;
-  font-size: 4rem;
+  font-size: 3.5rem;
   font-weight: 900;
-  color: #ffd36a;
-  border-radius: 20px;
-  background: rgba(0, 0, 0, 0.35);
+  color: var(--lp-gold);
+  border-radius: 16px;
+  background: rgba(8, 7, 16, 0.5);
+  border: 1px solid var(--lp-border);
 }
 
-.teamCopy {
+.teamLogoPlaceholder {
+  border-radius: 16px;
+  border: 2px dashed rgba(168, 91, 255, 0.35);
+  background: rgba(8, 7, 16, 0.35);
+}
+
+.teamText {
   flex: 1;
   min-width: 0;
-  padding-left: clamp(12px, 1.5vw, 20px);
-  border-left: 2px solid rgba(255, 211, 106, 0.35);
+  padding-left: 12px;
+  border-left: 2px solid rgba(168, 91, 255, 0.35);
 }
 
-.teamKicker {
+.teamLabel {
   display: block;
-  font-size: clamp(20px, 1.8vw, 28px);
+  font-size: clamp(14px, 1.2vw, 22px);
   font-weight: 600;
-  color: #c2c6d5;
+  color: var(--lp-text);
+  opacity: 0.85;
 }
 
-.teamName {
+.teamTitle {
   display: block;
   margin-top: 6px;
-  font-size: clamp(36px, 4vw, 58px);
+  font-size: clamp(26px, 2.8vw, 46px);
   font-weight: 900;
   text-transform: uppercase;
   line-height: 1;
-  background: linear-gradient(180deg, #ffe5a0, #f5b942 55%, #d99a24);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+  color: var(--lp-gold);
+  text-shadow: 0 0 20px rgba(245, 166, 35, 0.35);
 }
 
-.footer {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 8px 12px;
-  font-size: 11px;
+.teamTitleMuted {
+  font-size: clamp(18px, 1.8vw, 28px);
+  color: var(--lp-text);
+  opacity: 0.75;
   font-weight: 700;
-  text-transform: uppercase;
-  color: #aab0c4;
+  text-transform: none;
 }
 
-.footerMuted {
-  opacity: 0.7;
-}
-
-@media (max-width: 1100px) {
-  .grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
+@media (max-width: 900px) {
+  .stageScaler {
+    max-width: 100%;
   }
 
-  .sidebar {
-    flex-direction: row;
+  .statsRow {
     flex-wrap: wrap;
-    align-items: flex-start;
+    max-width: 52%;
   }
 
-  .queueList {
-    flex: 1;
-    min-width: 200px;
-  }
-
-  .stage {
-    min-height: 42vh;
-  }
-
-  .playerPanel {
+  .identityCard {
     grid-template-columns: 1fr;
   }
 
-  .baseBlock {
+  .baseColumn {
     border-left: none;
     padding-left: 0;
     text-align: left;
   }
 
-  .teamShowcase,
-  .teamWaiting {
+  .teamShowcase {
     flex-direction: column;
     text-align: center;
   }
 
-  .teamCopy {
+  .teamText {
     border-left: none;
     padding-left: 0;
   }

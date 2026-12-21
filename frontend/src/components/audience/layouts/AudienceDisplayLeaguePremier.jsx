@@ -1,21 +1,24 @@
-import { Gavel, Radio } from 'lucide-react';
-import { driveImg } from '../../../utils/driveImage';
+import { Gavel } from 'lucide-react';
 import { resolveUrl } from '../../../utils/resolveUrl';
 import { getRoleShortLabel } from '../../../utils/formatters';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
 import AudiencePlayerPhoto from '../AudiencePlayerPhoto';
 import AudienceVerdictPanel from '../AudienceVerdictPanel';
 import { audiencePoolStats } from '../../../utils/audienceDisplayShared';
-import { useAudienceUpNextPlayers } from '../../../hooks/useAudienceUpNextPlayers';
 import s from './AudienceDisplayLeaguePremier.module.css';
 
-function queuePhoto(player) {
-  if (!player?.imageUrl) return null;
-  return driveImg(player.imageUrl) || resolveUrl(player.imageUrl);
+const DEFAULT_STAGE_BG = '/audience-themes/league-premier/arena-stage.jpg';
+
+function currentPlayerIndex(pool) {
+  const sold = Number(pool.sold) || 0;
+  const unsold = Number(pool.unsold) || 0;
+  const avail = Number(pool.available) || 0;
+  const total = sold + unsold + avail;
+  const current = total ? Math.min(sold + unsold + 1, total) : 0;
+  return { current, total };
 }
 
 export default function AudienceDisplayLeaguePremier({
-  tournamentId,
   title,
   logoSrc,
   player,
@@ -29,86 +32,110 @@ export default function AudienceDisplayLeaguePremier({
   money,
 }) {
   const pool = audiencePoolStats([], playerPool);
+  const position = currentPlayerIndex(pool);
   const showVerdict = status === 'SOLD' || status === 'UNSOLD';
   const teamLabel = auction?.highestBidderTeamName || '';
   const hasBidder = Boolean(teamLabel && (auction?.highestBidderTeamId || team?.id));
   const teamKey = `${auction?.highestBidderTeamId || ''}-${teamLabel}`;
-
-  const { upNext, position } = useAudienceUpNextPlayers(
-    tournamentId,
-    player,
-    playerPool,
-    true,
-  );
-
   const roleLabel = getRoleShortLabel(player?.role, config?.playerRoles);
+
+  const customBg = config?.overlayAudienceBackgroundUrl
+    ? resolveUrl(config.overlayAudienceBackgroundUrl)
+    : null;
+  const stageStyle = {
+    '--lp-stage-image': `url(${customBg || DEFAULT_STAGE_BG})`,
+  };
+
+  let teamBody;
+  if (showVerdict) {
+    teamBody = (
+      <AudienceVerdictPanel
+        status={status}
+        playerName={player?.name}
+        teamName={auction?.highestBidderTeamName || team?.name}
+        teamLogoUrl={team?.logoUrl}
+        amount={auction?.currentBid}
+        formatAmount={money}
+      />
+    );
+  } else if (hasBidder) {
+    teamBody = (
+      <div className={s.teamShowcase}>
+        <div className={s.teamLogoBox}>
+          {team?.logoUrl ? (
+            <img className={s.teamLogo} src={resolveUrl(team.logoUrl)} alt="" />
+          ) : (
+            <div className={s.teamLogoFallback}>{teamLabel[0]}</div>
+          )}
+        </div>
+        <div className={s.teamText}>
+          <span className={s.teamLabel}>Bidding team</span>
+          <span className={s.teamTitle}>{teamLabel}</span>
+        </div>
+      </div>
+    );
+  } else {
+    teamBody = (
+      <div className={s.teamShowcase}>
+        <div className={s.teamLogoBox}>
+          <div className={s.teamLogoPlaceholder} aria-hidden />
+        </div>
+        <div className={s.teamText}>
+          <span className={s.teamLabel}>Bidding team</span>
+          <span className={`${s.teamTitle} ${s.teamTitleMuted}`}>Waiting for first bid</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={s.root}>
-      <div className={s.ambient} aria-hidden />
-      <header className={s.header}>
-        <div className={s.brand}>
-          {logoSrc ? (
-            <img className={s.brandLogo} src={logoSrc} alt="" />
-          ) : (
-            <div className={s.brandIcon}><Gavel size={28} strokeWidth={2.2} /></div>
-          )}
-          <div>
-            <p className={s.brandTitle}>Player Auction</p>
-            <p className={s.brandSub}>{title}</p>
-          </div>
-          <span className={s.brandLaurel} aria-hidden>🏅</span>
-        </div>
-        <div className={s.headerStats}>
-          <Stat label="Total players" value={pool.total} />
-          <Stat label="Teams" value={teams?.length || 0} />
-          <Stat label="Players sold" value={pool.sold} />
-          <Stat label="Remaining" value={pool.available} />
-        </div>
-      </header>
+      <h1 className={s.visuallyHidden}>Live auction — {player?.name || 'player'}</h1>
 
-      <div className={s.grid}>
-        <aside className={s.sidebar}>
-          <div className={s.livePill}>
-            <span className={s.liveDot} />
-            Live auction
-          </div>
-          <div className={s.currentBlock}>
-            <p className={s.sideLabel}>Current player</p>
-            <p className={s.currentIndex}>
-              {position.total
-                ? `${position.current} / ${position.total}`
-                : '—'}
-            </p>
-            <div className={s.sideDivider} />
-          </div>
-          <p className={s.queueHeading}>Next in queue</p>
-          <ul className={s.queueList}>
-            {upNext.length ? upNext.map((p) => (
-              <li key={p.id} className={s.queueCard}>
-                <div className={s.queuePhoto}>
-                  {queuePhoto(p) ? (
-                    <img src={queuePhoto(p)} alt="" />
-                  ) : (
-                    <span>{String(p.name || '?')[0]}</span>
-                  )}
-                </div>
-                <div>
-                  <p className={s.queueName}>{p.name}</p>
-                  <p className={s.queueRole}>{getRoleShortLabel(p.role, config?.playerRoles)}</p>
-                </div>
-              </li>
-            )) : (
-              <li className={s.queueEmpty}>No upcoming players listed</li>
-            )}
-          </ul>
-        </aside>
+      <div className={s.stageScaler}>
+        <div className={s.stage16x9} style={stageStyle}>
+          <div className={s.stageReadability} aria-hidden />
+          <div className={s.playerSpotlight} aria-hidden />
 
-        <section className={s.stage} aria-label="Player showcase">
-          <div className={s.arch} aria-hidden />
-          <div className={s.stageGlow} aria-hidden />
-          <div className={s.podium} aria-hidden />
-          <div className={s.portraitWrap} key={player?.id || player?.name}>
+          <header className={s.topBar}>
+            <div className={s.brand}>
+              {logoSrc ? (
+                <img className={s.brandLogo} src={logoSrc} alt="" />
+              ) : (
+                <div className={s.brandSeal}>
+                  <Gavel size={22} strokeWidth={2.2} />
+                </div>
+              )}
+              <div className={s.brandText}>
+                <p className={s.brandTitle}>Player Auction</p>
+                <p className={s.brandSub}>{title}</p>
+              </div>
+            </div>
+            <div className={s.statsRow}>
+              <Stat label="Total players" value={pool.total} />
+              <Stat label="Teams" value={teams?.length || 0} />
+              <Stat label="Players sold" value={pool.sold} />
+              <Stat label="Players remaining" value={pool.available} />
+            </div>
+          </header>
+
+          <aside className={s.leftRail}>
+            <div className={s.leftSeal}>
+              <Gavel size={28} strokeWidth={2} />
+            </div>
+            <div className={s.livePill}>
+              <span className={s.liveDot} />
+              Live auction
+            </div>
+            <div className={s.panelCard}>
+              <p className={s.panelLabel}>Current player</p>
+              <p className={s.currentFraction}>
+                {position.total ? `${position.current} / ${position.total}` : '—'}
+              </p>
+            </div>
+          </aside>
+
+          <div className={s.portraitSlot} key={player?.id || player?.name}>
             <AudiencePlayerPhoto
               player={player}
               variant="portrait"
@@ -116,9 +143,10 @@ export default function AudienceDisplayLeaguePremier({
               frameClassName={s.portraitFrame}
             />
           </div>
+
           {!showVerdict ? (
             <div className={s.bidPlinth}>
-              <Gavel size={22} className={s.bidIcon} aria-hidden />
+              <Gavel size={18} className={s.bidIcon} aria-hidden />
               <span className={s.bidLabel}>Current bid</span>
               <BidAmountDisplay
                 className={s.bidAmt}
@@ -129,59 +157,23 @@ export default function AudienceDisplayLeaguePremier({
               />
             </div>
           ) : null}
-        </section>
 
-        <aside className={s.rightCol}>
-          <div className={s.playerPanel}>
-            <div className={s.playerPanelMain}>
-              <h2 className={s.playerName}>{player?.name || '—'}</h2>
-              <span className={s.roleBadge}>{roleLabel}</span>
+          <div className={s.identityCard}>
+            <div className={s.identityMain}>
+              <h2 className={s.heroName}>{player?.name || '—'}</h2>
+              <span className={s.roleCapsule}>{roleLabel}</span>
             </div>
-            <div className={s.baseBlock}>
-              <span className={s.baseLabel}>Base price</span>
-              <strong className={s.baseAmt}>{money(player?.basePrice)}</strong>
+            <div className={s.baseColumn}>
+              <span className={s.baseKicker}>Base price</span>
+              <strong className={s.baseValue}>{money(player?.basePrice)}</strong>
             </div>
           </div>
 
-          <div className={s.teamPanel} key={showVerdict ? `v-${teamKey}` : teamKey}>
-            {showVerdict ? (
-              <AudienceVerdictPanel
-                status={status}
-                playerName={player?.name}
-                teamName={auction?.highestBidderTeamName || team?.name}
-                teamLogoUrl={team?.logoUrl}
-                amount={auction?.currentBid}
-                formatAmount={money}
-              />
-            ) : hasBidder ? (
-              <div className={s.teamShowcase}>
-                <div className={s.teamLogoWrap}>
-                  {team?.logoUrl ? (
-                    <img className={s.teamLogo} src={resolveUrl(team.logoUrl)} alt="" />
-                  ) : (
-                    <div className={s.teamLogoFb}>{teamLabel[0]}</div>
-                  )}
-                </div>
-                <div className={s.teamCopy}>
-                  <span className={s.teamKicker}>Bidding team</span>
-                  <span className={s.teamName}>{teamLabel}</span>
-                </div>
-              </div>
-            ) : (
-              <div className={s.teamWaiting}>
-                <span className={s.teamKicker}>Bidding team</span>
-                <span className={s.teamName}>Waiting for first bid</span>
-              </div>
-            )}
+          <div className={s.teamCard} key={showVerdict ? `v-${teamKey}` : teamKey}>
+            {teamBody}
           </div>
-        </aside>
+        </div>
       </div>
-
-      <footer className={s.footer}>
-        <Radio size={14} />
-        <span>{status}</span>
-        <span className={s.footerMuted}>· Live auction display</span>
-      </footer>
     </div>
   );
 }
