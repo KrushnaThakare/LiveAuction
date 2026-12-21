@@ -2,21 +2,14 @@ import { Gavel, UserRound } from 'lucide-react';
 import { driveImg } from '../../../utils/driveImage';
 import { resolveUrl } from '../../../utils/resolveUrl';
 import { getRoleShortLabel } from '../../../utils/formatters';
+import { playerIdLabel } from '../../../utils/playerSearch';
 import BidAmountDisplay from '../../overlay/BidAmountDisplay';
 import { audiencePoolStats } from '../../../utils/audienceDisplayShared';
 import LeaguePremierSoldCelebrate from '../LeaguePremierSoldCelebrate';
+import LeaguePremierUnsoldCelebrate from '../LeaguePremierUnsoldCelebrate';
 import s from './AudienceDisplayLeaguePremier.module.css';
 
 const DEFAULT_STAGE_BG = '/audience-themes/league-premier/arena-stage.jpg';
-
-function currentPlayerIndex(pool) {
-  const sold = Number(pool.sold) || 0;
-  const unsold = Number(pool.unsold) || 0;
-  const avail = Number(pool.available) || 0;
-  const total = sold + unsold + avail;
-  const current = total ? Math.min(sold + unsold + 1, total) : 0;
-  return { current, total };
-}
 
 export default function AudienceDisplayLeaguePremier({
   title,
@@ -34,17 +27,18 @@ export default function AudienceDisplayLeaguePremier({
   status,
   money,
   audienceGavelEnabled = true,
-  soldCelebrateKey = null,
+  inlineVerdictCelebrate = null,
 }) {
   const pool = audiencePoolStats([], playerPool);
-  const position = currentPlayerIndex(pool);
   const isSold = status === 'SOLD';
   const isUnsold = status === 'UNSOLD';
   const teamLabel = auction?.highestBidderTeamName || '';
   const hasBidder = Boolean(teamLabel && (auction?.highestBidderTeamId || team?.id));
   const teamKey = `${auction?.highestBidderTeamId || ''}-${teamLabel}`;
 
-  const soldCelebrate = !audienceGavelEnabled && Boolean(soldCelebrateKey) && isSold;
+  const celebrateActive = !audienceGavelEnabled && Boolean(inlineVerdictCelebrate?.key);
+  const soldCelebrate = celebrateActive && inlineVerdictCelebrate?.type === 'SOLD' && isSold;
+  const unsoldCelebrate = celebrateActive && inlineVerdictCelebrate?.type === 'UNSOLD' && isUnsold;
   const portraitSpin = soldCelebrate;
 
   const customBg = config?.overlayAudienceBackgroundUrl
@@ -70,7 +64,10 @@ export default function AudienceDisplayLeaguePremier({
       <h1 className={s.visuallyHidden}>Live auction — {player?.name || 'player'}</h1>
 
       <div className={s.stageScaler}>
-        <div className={`${s.stage16x9} ${isUnsold ? s.stageUnsold : ''}`} style={stageStyle}>
+        <div
+          className={`${s.stage16x9} ${isUnsold && !unsoldCelebrate ? s.stageUnsoldMuted : ''}`}
+          style={stageStyle}
+        >
           <div className={s.stageReadability} aria-hidden />
           <div className={s.playerSpotlight} aria-hidden />
 
@@ -83,11 +80,13 @@ export default function AudienceDisplayLeaguePremier({
                   <Gavel size={22} strokeWidth={2.2} />
                 </div>
               )}
-              <div className={s.brandText}>
-                <p className={s.brandTitle}>Player Auction</p>
-                <p className={s.brandSub}>{title}</p>
-              </div>
+              <p className={s.brandTitle}>Player Auction</p>
             </div>
+
+            <div className={s.tournamentBanner}>
+              <span className={s.tournamentTitle}>{title}</span>
+            </div>
+
             <div className={s.statsRow}>
               <Stat label="Total players" value={pool.total} />
               <Stat label="Teams" value={teams?.length || 0} />
@@ -104,27 +103,27 @@ export default function AudienceDisplayLeaguePremier({
               <span className={s.liveDot} />
               Live auction
             </div>
-            <div className={s.panelCard}>
-              <p className={s.panelLabel}>Current player</p>
-              <p className={s.currentFraction}>
-                {position.total ? `${position.current} / ${position.total}` : '—'}
+
+            <div className={s.nameCard}>
+              <div className={s.nameCardStripe} aria-hidden />
+              <div className={s.nameCardSlash} aria-hidden />
+              <p className={s.nameCardLabel}>
+                {player?.id ? playerIdLabel(player) : 'On auction'}
               </p>
+              <h2 className={s.heroName}>
+                {namePlate?.lead ? <span className={s.heroNameLead}>{namePlate.lead} </span> : null}
+                <span className={s.heroNameTail}>{namePlate?.tail || player?.name || '—'}</span>
+              </h2>
             </div>
 
-            <div className={s.playerDetails}>
-              <h2 className={s.detailName}>
-                {namePlate?.lead ? <span className={s.detailNameLead}>{namePlate.lead} </span> : null}
-                <span>{namePlate?.tail || player?.name || '—'}</span>
-              </h2>
-              <ul className={s.detailList}>
-                {detailRows.map((row) => (
-                  <li key={row.label} className={s.detailRow}>
-                    <span className={s.detailLabel}>{row.label}</span>
-                    <span className={s.detailValue} title={String(row.value || '')}>{row.value || '—'}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className={s.detailList}>
+              {detailRows.map((row) => (
+                <li key={row.label} className={s.detailRow}>
+                  <span className={s.detailLabel}>{row.label}</span>
+                  <span className={s.detailValue} title={String(row.value || '')}>{row.value || '—'}</span>
+                </li>
+              ))}
+            </ul>
           </aside>
 
           <div
@@ -140,7 +139,7 @@ export default function AudienceDisplayLeaguePremier({
 
           {!isSold && !isUnsold ? (
             <div className={s.bidPlinth}>
-              <Gavel size={18} className={s.bidIcon} aria-hidden />
+              <Gavel size={20} className={s.bidIcon} aria-hidden />
               <span className={s.bidLabel}>Current bid</span>
               <BidAmountDisplay
                 className={s.bidAmt}
@@ -194,6 +193,7 @@ export default function AudienceDisplayLeaguePremier({
             amount={auction?.currentBid}
             formatAmount={money}
           />
+          <LeaguePremierUnsoldCelebrate active={unsoldCelebrate} />
         </div>
       </div>
     </div>

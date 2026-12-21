@@ -67,7 +67,7 @@
 .playerSpotlight {
   position: absolute;
   left: 50%;
-  top: 34%;
+  top: 30%;
   width: 42%;
   height: 48%;
   transform: translate(-50%, -50%);
@@ -80,21 +80,21 @@
 .topBar {
   position: absolute;
   z-index: 4;
-  top: 2.2%;
-  left: 2.2%;
-  right: 2.2%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  top: 2%;
+  left: 2%;
+  right: 2%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
   pointer-events: none;
 }
 
 .brand,
+.tournamentBanner,
 .statsRow,
 .leftRail,
-.panelCard,
-.playerDetails,
+.nameCard,
 .teamFloat,
 .bidPlinth {
   pointer-events: auto;
@@ -103,7 +103,35 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  justify-self: start;
+}
+
+.tournamentBanner {
+  justify-self: center;
+  text-align: center;
+  width: 100%;
+  padding: 4px 12px 0;
+  pointer-events: none;
+}
+
+.tournamentTitle {
+  display: block;
+  margin: 0;
+  font-size: clamp(20px, 2.45vw, 42px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 0%, #e5d9f5 55%, var(--lp-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+}
+
+.statsRow {
+  justify-self: end;
 }
 
 .brandLogo {
@@ -133,13 +161,6 @@
   color: var(--lp-text);
   line-height: 1.05;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
-}
-
-.brandSub {
-  margin: 2px 0 0;
-  font-size: clamp(14px, 1.15vw, 22px);
-  font-weight: 700;
-  color: var(--lp-gold);
 }
 
 .statsRow {
@@ -236,59 +257,88 @@
   50% { opacity: 0.6; transform: scale(0.88); }
 }
 
-.panelCard {
+.nameCard {
+  position: relative;
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--lp-panel);
-  border: 1px solid var(--lp-border);
-  border-top: 2px solid rgba(168, 91, 255, 0.45);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 0 18px rgba(113, 54, 165, 0.25);
+  overflow: hidden;
+  padding: 14px 16px 16px 14px;
+  padding-right: 22px;
+  border-radius: 6px 16px 16px 6px;
+  background: linear-gradient(
+    128deg,
+    rgba(23, 19, 35, 0.95) 0%,
+    rgba(113, 54, 165, 0.35) 100%
+  );
+  border: 1px solid rgba(168, 91, 255, 0.35);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
 }
 
-.panelLabel {
+.nameCardStripe {
+  position: absolute;
+  right: 12px;
+  top: 12%;
+  bottom: 12%;
+  width: 5px;
+  background: var(--lp-gold);
+  transform: skewX(-14deg);
+  border-radius: 2px;
+  box-shadow: 0 0 16px rgba(245, 166, 35, 0.55);
+}
+
+.nameCardSlash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background: repeating-linear-gradient(
+    -28deg,
+    transparent,
+    transparent 10px,
+    rgba(255, 255, 255, 0.14) 10px,
+    rgba(255, 255, 255, 0.14) 12px
+  );
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 36% 100%);
+}
+
+.nameCardLabel {
+  position: relative;
   margin: 0;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: clamp(10px, 0.72vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--lp-text);
-  opacity: 0.8;
+  opacity: 0.72;
 }
 
-.currentFraction {
-  margin: 6px 0 0;
-  font-size: clamp(22px, 2vw, 34px);
-  font-weight: 800;
-  color: #fff;
-  line-height: 1;
-}
-
-.playerDetails {
-  width: 100%;
-  margin-top: 4px;
-  padding: 0;
-  text-align: left;
-}
-
-.detailName {
-  margin: 0 0 10px;
-  font-size: clamp(16px, 1.35vw, 24px);
-  font-weight: 800;
-  line-height: 1.15;
-  color: #fff;
+.heroName {
+  position: relative;
+  margin: 8px 0 0;
   font-family: var(--audience-font-player-name, inherit);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  font-size: clamp(22px, 2.2vw, 40px);
+  line-height: 0.92;
+  font-weight: 1000;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
 }
 
-.detailNameLead {
-  font-weight: 700;
-  opacity: 0.92;
+.heroNameLead {
+  color: #fff;
+}
+
+.heroNameTail {
+  color: var(--lp-gold);
 }
 
 .detailList {
   list-style: none;
   margin: 0;
   padding: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -323,29 +373,32 @@
   text-overflow: ellipsis;
 }
 
-/* —— Borderless bidding team (left of portrait, vertically centered) —— */
+/* —— Bidding team right of portrait —— */
 .teamFloat {
   position: absolute;
   z-index: 3;
-  left: 22%;
-  top: 50%;
+  left: auto;
+  right: 18%;
+  top: 48%;
   transform: translateY(-50%);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 1vw, 16px);
-  max-width: 18%;
+  text-align: center;
+  gap: clamp(10px, 1.1vw, 18px);
+  max-width: 24%;
   animation: teamFloatIn 0.45s ease-out both;
 }
 
 @keyframes teamFloatIn {
-  from { opacity: 0; transform: translateY(-50%) translateX(-12px); }
+  from { opacity: 0; transform: translateY(-50%) translateX(16px); }
   to { opacity: 1; transform: translateY(-50%) translateX(0); }
 }
 
 .teamLogoBare {
   flex-shrink: 0;
-  width: clamp(56px, 5.5vw, 96px);
-  height: clamp(56px, 5.5vw, 96px);
+  width: clamp(76px, 7.5vw, 128px);
+  height: clamp(76px, 7.5vw, 128px);
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -383,12 +436,13 @@
 }
 
 .teamBareName {
-  font-size: clamp(16px, 1.45vw, 28px);
+  font-size: clamp(18px, 1.85vw, 34px);
   font-weight: 900;
   line-height: 1.05;
   color: var(--lp-gold);
   text-shadow: 0 0 18px rgba(245, 166, 35, 0.35);
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .teamBareMuted {
@@ -403,9 +457,9 @@
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 10%;
-  width: 26%;
-  height: 58%;
+  top: 7%;
+  width: 28%;
+  height: 60%;
   transform: translateX(-50%);
   display: flex;
   align-items: flex-end;
@@ -455,7 +509,7 @@
   100% { transform: translateX(-50%) rotateY(360deg); }
 }
 
-.stageUnsold {
+.stageUnsoldMuted {
   filter: saturate(0.65);
 }
 
@@ -465,16 +519,35 @@
   left: 50%;
   bottom: 20.5%;
   transform: translateX(-50%);
-  min-width: 22%;
-  padding: 10px 20px 12px;
+  min-width: 26%;
+  padding: 12px 24px 14px;
   text-align: center;
-  border-radius: 10px;
-  background: linear-gradient(165deg, rgba(23, 19, 35, 0.94), rgba(8, 7, 16, 0.92));
-  border: 2px solid rgba(245, 166, 35, 0.65);
+  border-radius: 12px;
+  background: linear-gradient(165deg, rgba(23, 19, 35, 0.96), rgba(8, 7, 16, 0.94));
+  border: 2px solid var(--lp-neon);
   box-shadow:
-    0 0 28px rgba(168, 91, 255, 0.35),
-    inset 0 0 16px rgba(113, 54, 165, 0.2);
-  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+    0 0 22px rgba(168, 91, 255, 0.65),
+    0 0 44px rgba(113, 54, 165, 0.45),
+    inset 0 0 20px rgba(113, 54, 165, 0.25);
+  animation: bidPlinthGlow 2.4s ease-in-out infinite;
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+}
+
+@keyframes bidPlinthGlow {
+  0%, 100% {
+    border-color: rgba(168, 91, 255, 0.85);
+    box-shadow:
+      0 0 22px rgba(168, 91, 255, 0.55),
+      0 0 40px rgba(113, 54, 165, 0.35),
+      inset 0 0 20px rgba(113, 54, 165, 0.2);
+  }
+  50% {
+    border-color: #c99bff;
+    box-shadow:
+      0 0 32px rgba(168, 91, 255, 0.9),
+      0 0 56px rgba(113, 54, 165, 0.55),
+      inset 0 0 28px rgba(168, 91, 255, 0.28);
+  }
 }
 
 .bidIcon {
@@ -483,16 +556,19 @@
 
 .bidLabel {
   display: block;
-  font-size: clamp(11px, 0.95vw, 16px);
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: clamp(12px, 1vw, 17px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--lp-text);
+  opacity: 0.9;
 }
 
 .bidAmt {
-  font-size: clamp(26px, 2.8vw, 44px) !important;
-  font-weight: 800 !important;
+  font-size: clamp(32px, 3.5vw, 56px) !important;
+  font-weight: 900 !important;
+  font-style: italic;
+  letter-spacing: 0.02em;
   color: var(--lp-gold) !important;
   text-shadow:
     0 0 12px rgba(245, 166, 35, 0.95),
@@ -527,8 +603,25 @@
     max-width: 52%;
   }
 
+  .tournamentTitle {
+    font-size: clamp(16px, 4vw, 28px);
+  }
+
+  .topBar {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .tournamentBanner {
+    order: -1;
+  }
+
+  .statsRow {
+    justify-self: stretch;
+  }
+
   .teamFloat {
-    left: 18%;
-    max-width: 22%;
+    right: 12%;
+    max-width: 30%;
   }
 }
