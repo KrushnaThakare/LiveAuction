@@ -10,7 +10,7 @@ export default function BottomStripPro({ status, teams = [], auction, config }) 
   const columns = teams.length > 8 ? Math.ceil(teams.length / 2) : teams.length;
 
   return (
-    <footer className={s.bar}>
+    <footer className={`${s.bar} ${showTeams ? '' : s.barCompact}`}>
       <p className={s.barStatus}>{status}</p>
       {showTeams ? (
         <>
