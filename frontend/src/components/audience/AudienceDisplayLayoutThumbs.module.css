@@ -72,3 +72,10 @@
     linear-gradient(180deg, transparent 40%, rgba(5, 6, 13, 0.75)),
     url('/audience-themes/cinematic-esports/stadium.webp') center / cover;
 }
+
+.thumbPro {
+  background:
+    radial-gradient(ellipse 60% 45% at 55% 72%, rgba(245, 185, 66, 0.35), transparent 70%),
+    linear-gradient(180deg, transparent 40%, rgba(5, 6, 13, 0.75)),
+    url('/audience-themes/cinematic-esports-pro/stadium.webp') center / cover;
+}

@@ -5,6 +5,7 @@ import AudienceDisplayNeonGrid from './layouts/AudienceDisplayNeonGrid';
 import AudienceDisplayBroadcastGold from './layouts/AudienceDisplayBroadcastGold';
 import AudienceDisplayLeaguePremier from './layouts/AudienceDisplayLeaguePremier';
 import AudienceDisplayCinematicEsports from './layouts/AudienceDisplayCinematicEsports';
+import AudienceDisplayCinematicEsportsPro from './layouts/AudienceDisplayCinematicEsportsPro';
 
 export default function AudienceDisplayRouter(props) {
   const layout = resolveAudienceLayoutId(props.config);
@@ -20,6 +21,8 @@ export default function AudienceDisplayRouter(props) {
       return <AudienceDisplayLeaguePremier {...props} />;
     case 'cinematic-esports':
       return <AudienceDisplayCinematicEsports {...props} />;
+    case 'cinematic-esports-pro':
+      return <AudienceDisplayCinematicEsportsPro {...props} />;
     default:
       return <AudienceDisplayClassic {...props} />;
   }

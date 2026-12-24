@@ -129,6 +129,30 @@ export const AUDIENCE_THEME_PRESETS = {
       trophyGold: '#f5b942',
     },
   },
+  'cinematic-esports-pro': {
+    label: 'Cinematic Esports Pro',
+    colors: {
+      overlayAudienceTextColor: '#f5f5fa',
+      overlayAudienceAccentColor: '#f5b942',
+      overlayAudienceBidColor: '#f5b942',
+      overlayAudienceMutedColor: '#b4b9cb',
+      overlayAudienceNameBlockBg: '#171b30',
+      overlayAudienceNameBlockAccent: '#9d4edd',
+    },
+    backgroundColor: '#05060d',
+    backgroundLayers: [
+      'linear-gradient(180deg, rgba(5, 6, 13, 0.45), rgba(5, 6, 13, 0.7))',
+      'url("/audience-themes/cinematic-esports-pro/stadium.webp")',
+    ],
+    gavel: {
+      soldAccent: '#f5b942',
+      unsoldAccent: '#c8324a',
+      soldBg: 'radial-gradient(ellipse at center, rgba(28, 22, 40, 0.97) 0%, rgba(5, 6, 13, 0.98) 100%)',
+      unsoldBg: 'radial-gradient(ellipse at center, rgba(36, 10, 20, 0.97) 0%, rgba(5, 6, 13, 0.98) 100%)',
+      confetti: ['#f5b942', '#fff3cf', '#9d4edd'],
+      trophyGold: '#f5b942',
+    },
+  },
   'broadcast-gold': {
     label: 'Broadcast gold',
     colors: {
