@@ -102,6 +102,21 @@ public class PlayerController {
         }
     }
 
+    @PostMapping("/{playerId}/cutout")
+    public ResponseEntity<ApiResponse<PlayerResponse>> uploadCutout(
+            @PathVariable Long tournamentId,
+            @PathVariable Long playerId,
+            @RequestParam("file") MultipartFile file) {
+        try {
+            String url = fileStorage.savePlayerCutout(tournamentId, file);
+            PlayerResponse updated = playerService.updatePlayerCutoutUrl(playerId, url);
+            overlayPushService.pushSnapshot(tournamentId);
+            return ResponseEntity.ok(ApiResponse.success("Cutout uploaded", updated));
+        } catch (IOException e) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+        }
+    }
+
     @PostMapping("/{playerId}/cricheroes/fetch-stats")
     public ResponseEntity<ApiResponse<PlayerResponse>> fetchCricHeroesStats(
             @PathVariable Long tournamentId,

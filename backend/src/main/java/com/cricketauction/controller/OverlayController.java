@@ -136,6 +136,7 @@ public class OverlayController {
                 .overlayAudienceFontZones(t.getOverlayAudienceFontZones())
                 .overlayMainFontZones(t.getOverlayMainFontZones())
                 .overlayAudienceLayout(t.getOverlayAudienceLayout() != null ? t.getOverlayAudienceLayout() : "classic")
+                .overlayAudiencePlayerCutout(t.getOverlayAudiencePlayerCutout() != null ? t.getOverlayAudiencePlayerCutout() : true)
                 .build();
     }
 

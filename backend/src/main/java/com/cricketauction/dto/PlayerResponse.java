@@ -12,6 +12,7 @@ public class PlayerResponse {
     private Double basePrice;
     private Double currentBid;
     private String imageUrl;
+    private String cutoutImageUrl;
     private String cricheroesProfileUrl;
     private Long cricheroesPlayerId;
     private Integer statsMatches;

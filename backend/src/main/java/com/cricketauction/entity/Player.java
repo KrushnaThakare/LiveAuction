@@ -39,6 +39,9 @@ public class Player {
     @Column(name = "image_url", length = 1000)
     private String imageUrl;
 
+    @Column(name = "cutout_image_url", length = 1000)
+    private String cutoutImageUrl;
+
     @Column(name = "cricheroes_profile_url", length = 1000)
     private String cricheroesProfileUrl;
 

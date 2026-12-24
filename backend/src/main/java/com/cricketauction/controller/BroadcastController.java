@@ -137,6 +137,9 @@ public class BroadcastController {
         if (d.getOverlayAudienceLayout() != null && !d.getOverlayAudienceLayout().isBlank()) {
             t.setOverlayAudienceLayout(d.getOverlayAudienceLayout().trim());
         }
+        if (d.getOverlayAudiencePlayerCutout() != null) {
+            t.setOverlayAudiencePlayerCutout(d.getOverlayAudiencePlayerCutout());
+        }
         tournamentService.saveTournament(t);
         if (wasEnabled && Boolean.FALSE.equals(t.getOverlayEnabled())) {
             overlayPushService.pushBroadcastDisabled(tournamentId);
@@ -258,6 +261,7 @@ public class BroadcastController {
                 .overlayAudienceFontZones(t.getOverlayAudienceFontZones())
                 .overlayMainFontZones(t.getOverlayMainFontZones())
                 .overlayAudienceLayout(t.getOverlayAudienceLayout() != null ? t.getOverlayAudienceLayout() : "classic")
+                .overlayAudiencePlayerCutout(t.getOverlayAudiencePlayerCutout() != null ? t.getOverlayAudiencePlayerCutout() : true)
                 .build();
     }
 
