@@ -15,7 +15,7 @@ export default function BottomInformationBar({ status, teams = [], auction, conf
       {showTeams ? (
         <>
           <p className={s.barLabel}>Max bid</p>
-          <ul className={s.barTeams} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          <ul className={`${s.barTeams} ${teams.length > 8 ? s.barTeamsDense : ''}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {teams.map((team) => {
               const info = maxBidInfoForTeam(team, squadSize, auction);
               return (

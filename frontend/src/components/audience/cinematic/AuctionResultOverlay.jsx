@@ -2,10 +2,11 @@ import { fitText } from './fitText';
 import TeamCrest from './TeamCrest';
 import s from './cinematic.module.css';
 
-const SHIMMER = Array.from({ length: 14 }, (_, i) => ({
-  left: `${22 + ((i * 37) % 56)}%`,
-  animationDelay: `${(0.9 + ((i * 5) % 14) * 0.11).toFixed(2)}s`,
-}));
+// [left %, delay s, bottom %]: hand-scattered so the specks never line up.
+const SHIMMER = [
+  [27, 1.9, 8], [31, 0.9, 31], [35, 2.4, 16], [38, 1.3, 2], [42, 2.0, 38], [45, 1.0, 12],
+  [54, 1.7, 26], [57, 1.1, 5], [61, 2.3, 34], [64, 1.4, 18], [68, 0.9, 9], [73, 2.1, 24],
+].map(([left, delay, bottom]) => ({ left: `${left}%`, bottom: `${bottom}%`, animationDelay: `${delay}s` }));
 
 /** Held until the stage moves to the next auction state; every animation here plays once. */
 export default function AuctionResultOverlay({ sold, auction, team, money, isTopSale }) {

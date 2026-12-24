@@ -53,6 +53,7 @@
 .plate {
   background-position: center;
   background-size: cover;
+  filter: brightness(1.45);
 }
 
 .beam {
@@ -62,17 +63,16 @@
 }
 
 .beamLeft {
-  background: linear-gradient(90deg, transparent 6%, rgba(146, 92, 235, 0.34) 11%, transparent 17%);
-  clip-path: polygon(10.5% 0, 11.5% 0, 46% 100%, 14% 100%);
-  background-size: 260% 100%;
+  background: conic-gradient(from 146deg at 8% 6%, transparent, rgba(160, 128, 235, 0.3) 9deg, transparent 20deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 72%);
+  mask-image: linear-gradient(180deg, #000 10%, transparent 72%);
   animation: beamDrift 19s ease-in-out infinite alternate;
 }
 
 .beamRight {
-  background: linear-gradient(270deg, transparent 6%, rgba(74, 122, 240, 0.3) 11%, transparent 17%);
-  background-size: 260% 100%;
-  background-position: 100% 0;
-  clip-path: polygon(88.5% 0, 89.5% 0, 86% 100%, 54% 100%);
+  background: conic-gradient(from 194deg at 92% 6%, transparent, rgba(124, 156, 240, 0.28) 11deg, transparent 20deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 72%);
+  mask-image: linear-gradient(180deg, #000 10%, transparent 72%);
   animation: beamDrift 23s ease-in-out infinite alternate-reverse;
 }
 
@@ -125,19 +125,19 @@
 .spotlight {
   background:
     radial-gradient(ellipse 34% 46% at 50% 48%, rgba(171, 132, 255, 0.36), transparent),
-    radial-gradient(ellipse 54% 58% at 50% 54%, rgba(70, 104, 230, 0.2), transparent);
+    radial-gradient(ellipse 49% 46% at 50% 54%, rgba(70, 104, 230, 0.2), transparent);
 }
 
 .spotlightGold {
   opacity: 0;
   background:
     radial-gradient(ellipse 32% 44% at 50% 44%, rgba(255, 205, 112, 0.5), transparent),
-    radial-gradient(ellipse 60% 60% at 50% 54%, rgba(214, 142, 38, 0.24), transparent);
+    radial-gradient(ellipse 49% 46% at 50% 54%, rgba(214, 142, 38, 0.24), transparent);
 }
 
 .spotlightRed {
   opacity: 0;
-  background: radial-gradient(ellipse 44% 52% at 50% 48%, rgba(190, 38, 56, 0.34), transparent);
+  background: radial-gradient(ellipse 44% 48% at 50% 48%, rgba(190, 38, 56, 0.34), transparent);
 }
 
 .root[data-state='changing'] .spotlight { opacity: 0.45; }
@@ -338,8 +338,8 @@
   translate: 0 var(--trim, 0%);
   transform-origin: 50% 100%;
   filter:
-    drop-shadow(-0.22cqw 0 0.3cqw rgba(168, 112, 255, 0.6))
-    drop-shadow(0.22cqw 0 0.3cqw rgba(92, 142, 255, 0.55))
+    drop-shadow(-0.12cqw 0 0.22cqw rgba(176, 134, 255, 0.42))
+    drop-shadow(0.12cqw 0 0.22cqw rgba(120, 160, 255, 0.4))
     drop-shadow(0 0.8cqw 1.3cqw rgba(0, 0, 0, 0.6));
   animation: breathe 6.5s ease-in-out 1s infinite;
 }
@@ -663,7 +663,7 @@
   content: '';
   position: absolute;
   inset: 46cqh 0 0;
-  background: linear-gradient(180deg, transparent, rgba(4, 5, 11, 0.82) 48%);
+  background: radial-gradient(ellipse 34% 62% at 50% 62%, rgba(4, 5, 11, 0.88) 30%, transparent);
   animation: fadeIn 0.8s ease both;
 }
 
@@ -694,8 +694,8 @@
 }
 
 .resultUnsold .verdict {
-  top: 57cqh;
-  font-size: 9.6cqw;
+  top: 58cqh;
+  font-size: 9.2cqw;
   background-image: var(--ce-metal-silver);
   filter: drop-shadow(0 0.12cqw 0 #3a4054) drop-shadow(0 0.8cqw 1.2cqw rgba(0, 0, 0, 0.75));
 }
@@ -809,7 +809,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 77cqh;
+  top: 78.5cqh;
   text-align: center;
   font-size: 1.9cqw;
   font-weight: 600;
@@ -910,9 +910,12 @@
   display: flex;
   gap: 0.6cqw;
   min-width: 0;
-  font-size: 1cqw;
+  font-size: 1.15cqw;
   line-height: 1.35;
 }
+
+.barTeamsDense { column-gap: 0.9cqw; }
+.barTeamsDense li { gap: 0.4cqw; font-size: 0.98cqw; }
 
 .barTeams span {
   overflow: hidden;

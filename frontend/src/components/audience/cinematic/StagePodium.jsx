@@ -1,8 +1,8 @@
 import s from './cinematic.module.css';
 
 const TIERS = [
-  { rx: 470, ry: 74, y: 128, depth: 34 },
-  { rx: 400, ry: 62, y: 98, depth: 26 },
+  { rx: 470, ry: 74, y: 128, depth: 34, light: 'alt' },
+  { rx: 400, ry: 62, y: 98, depth: 26, light: 'main' },
   { rx: 330, ry: 50, y: 74, depth: 20 },
 ];
 
@@ -62,11 +62,19 @@ export default function StagePodium() {
             stroke="url(#cePodiumRim)"
             strokeWidth={index === 2 ? 3 : 1.6}
           />
+          {tier.light ? (
+            <ellipse
+              className={`${s.podiumLight} ${tier.light === 'alt' ? s.podiumLightAlt : ''}`}
+              cx="500"
+              cy={tier.y}
+              rx={tier.rx - 34}
+              ry={tier.ry - 6}
+              pathLength="100"
+            />
+          ) : null}
         </g>
       ))}
       <ellipse cx="500" cy="74" rx="250" ry="37" fill="none" stroke="#8f7ad0" strokeOpacity="0.35" strokeWidth="1.2" />
-      <ellipse className={s.podiumLight} cx="500" cy="98" rx="366" ry="56" pathLength="100" />
-      <ellipse className={`${s.podiumLight} ${s.podiumLightAlt}`} cx="500" cy="128" rx="436" ry="68" pathLength="100" />
     </svg>
   );
 }

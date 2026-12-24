@@ -44,6 +44,7 @@ export default function AudienceDisplayCinematicEsports({
   const isTopSale = state === 'sold'
     && config?.overlayShowRecordBreak !== false
     && audiencePoolStats([], playerPool).sold > 1
+    && Number(view.auction.currentBid) > Number(view.player.basePrice || 0)
     && Number(view.auction.currentBid) >= Number(view.auction.tournamentHighestSoldBid || Infinity);
 
   return (
