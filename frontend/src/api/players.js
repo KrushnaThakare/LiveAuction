@@ -27,6 +27,13 @@ export const playerApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  uploadCutout: (tournamentId, playerId, blob) => {
+    const fd = new FormData();
+    fd.append('file', blob, 'cutout.png');
+    return api.post(`/tournaments/${tournamentId}/players/${playerId}/cutout`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   fetchCricHeroesStats: (tournamentId, playerId) =>
     api.post(`/tournaments/${tournamentId}/players/${playerId}/cricheroes/fetch-stats`),
   cleanInvalidCricHeroesProfiles: (tournamentId) =>

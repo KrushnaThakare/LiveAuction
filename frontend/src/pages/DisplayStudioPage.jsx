@@ -82,6 +82,7 @@ export default function DisplayStudioPage() {
         overlayDisplayFont: loaded.overlayDisplayFont || 'sport',
         overlayMainLayout: loaded.overlayMainLayout || 'classic',
         overlayAudienceLayout: loaded.overlayAudienceLayout || 'classic',
+        overlayAudiencePlayerCutout: loaded.overlayAudiencePlayerCutout !== false,
         overlayShowTeamMaxBid: loaded.overlayShowTeamMaxBid !== false,
         logoUrl: loaded.logoUrl || activeTournament?.logoUrl || '',
       });
@@ -304,6 +305,8 @@ export default function DisplayStudioPage() {
       <AudienceDisplayLayoutSection
         selected={settings.overlayAudienceLayout || 'classic'}
         onSelect={(id) => setSettings((s) => ({ ...s, overlayAudienceLayout: id }))}
+        playerCutoutEnabled={settings.overlayAudiencePlayerCutout !== false}
+        onPlayerCutoutChange={(enabled) => setSettings((s) => ({ ...s, overlayAudiencePlayerCutout: enabled }))}
         onApplyThemeColors={() => {
           const id = settings.overlayAudienceLayout || 'classic';
           setSettings((s) => ({ ...s, ...audienceThemeColorPatch(id) }));

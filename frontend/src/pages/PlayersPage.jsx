@@ -13,8 +13,9 @@ import { formatRole, getPlayerRoles, getAuctionDisplayName } from '../utils/form
 import { resolveUrl } from '../utils/resolveUrl';
 import { matchesPlayerIdOrName } from '../utils/playerSearch';
 import { hasCricHeroesProfile, hasPlayerStats, isCricHeroesProfileUrl, statValue } from '../utils/playerStats';
+import { buildPlayerCutoutBlob, playerPhotoUrl } from '../utils/playerCutout';
 import toast from 'react-hot-toast';
-import { BarChart3, Users, Upload, Search, Download, X, RefreshCw, Plus, ImagePlus, Trash2 } from 'lucide-react';
+import { BarChart3, Users, Upload, Search, Download, X, RefreshCw, Plus, ImagePlus, Trash2, Sparkles } from 'lucide-react';
 
 const STATUS_FILTERS = ['ALL', 'AVAILABLE', 'SOLD', 'UNSOLD', 'IN_AUCTION', 'RETAINED'];
 
@@ -26,6 +27,8 @@ export default function PlayersPage() {
   const [teams, setTeams]       = useState([]);
   const [loading, setLoading]   = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [buildingCutouts, setBuildingCutouts] = useState(false);
+  const [cutoutProgress, setCutoutProgress] = useState({ done: 0, total: 0 });
   const [search, setSearch]           = useState('');
   const [roleFilter, setRoleFilter]   = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -79,6 +82,44 @@ export default function PlayersPage() {
     return () => clearTimeout(id);
   }, [fetchPlayers]);
 
+  const buildCutoutsForPlayers = useCallback(async (targets, { quiet = false } = {}) => {
+    if (!activeTournament) return;
+    const pending = (targets || []).filter((p) => p?.id && p.imageUrl && !p.cutoutImageUrl);
+    if (pending.length === 0) {
+      if (!quiet) toast.success('All player cutouts are already built');
+      return;
+    }
+    setBuildingCutouts(true);
+    setCutoutProgress({ done: 0, total: pending.length });
+    let built = 0;
+    try {
+      for (let i = 0; i < pending.length; i += 1) {
+        const player = pending[i];
+        try {
+          const blob = await buildPlayerCutoutBlob(playerPhotoUrl(player.imageUrl));
+          if (blob) {
+            const up = await playerApi.uploadCutout(activeTournament.id, player.id, blob);
+            const updated = up.data?.data;
+            if (updated) {
+              setPlayers((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+            }
+            built += 1;
+          }
+        } catch {
+          // Skip individual failures so the remaining players still get cutouts.
+        }
+        setCutoutProgress({ done: i + 1, total: pending.length });
+      }
+      if (built > 0) {
+        toast.success(`Built ${built}/${pending.length} player cutout(s)`);
+      } else if (!quiet) {
+        toast('No cutouts could be built from these photos');
+      }
+    } finally {
+      setBuildingCutouts(false);
+    }
+  }, [activeTournament]);
+
   /* ── upload ── */
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -88,6 +129,10 @@ export default function PlayersPage() {
       const res = await playerApi.upload(activeTournament.id, file);
       toast.success(res.data.message);
       fetchPlayers();
+      const uploaded = res.data?.data || [];
+      if (uploaded.some((p) => p.imageUrl && !p.cutoutImageUrl)) {
+        buildCutoutsForPlayers(uploaded, { quiet: true });
+      }
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -201,14 +246,18 @@ export default function PlayersPage() {
         const up = await playerApi.uploadPhoto(activeTournament.id, playerId, editPhotoFile);
         res = up;
       }
+      const savedPlayer = res.data?.data;
       toast.success(isEdit ? 'Player updated' : 'Player added');
-      if (isEdit) setPlayers(p => p.map(x => x.id === editingPlayer.id ? res.data.data : x));
-      else setPlayers(p => [...p, res.data.data]);
+      if (isEdit) setPlayers(p => p.map(x => x.id === editingPlayer.id ? savedPlayer : x));
+      else setPlayers(p => [...p, savedPlayer]);
       setEditingPlayer(null);
       setShowManualModal(false);
       setEditPhotoFile(null);
       setEditPhotoPreview(null);
       fetchPlayers();
+      if (savedPlayer?.imageUrl && !savedPlayer.cutoutImageUrl) {
+        buildCutoutsForPlayers([savedPlayer], { quiet: true });
+      }
     } finally {
       setEditSaving(false);
     }
@@ -392,6 +441,17 @@ export default function PlayersPage() {
               <button className="btn-secondary" onClick={handleRepairRoles} disabled={repairingRoles || uploading}>
                 <RefreshCw size={15} />
                 {repairingRoles ? 'Repairing roles...' : 'Repair Roles from Excel'}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => buildCutoutsForPlayers(players)}
+                disabled={buildingCutouts || uploading}
+              >
+                <Sparkles size={15} />
+                {buildingCutouts
+                  ? `Building cutouts ${cutoutProgress.done}/${cutoutProgress.total}`
+                  : 'Build Cutouts'}
               </button>
             </>
           )}

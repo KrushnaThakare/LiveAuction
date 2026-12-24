@@ -41,7 +41,7 @@ export function usePrepareCutouts(tournamentId) {
     const timer = window.setTimeout(() => {
       playerApi.getAll(tournamentId)
         .then(({ data }) => {
-          const waiting = (data?.data || []).filter((p) => p.imageUrl && p.status === 'AVAILABLE');
+          const waiting = (data?.data || []).filter((p) => p.imageUrl && !p.cutoutImageUrl && p.status === 'AVAILABLE');
           return prepareCutouts(waiting.map((p) => playerPhotoUrl(p.imageUrl)), () => cancelled);
         })
         .catch(() => {}); // Optional head start; photos are still cut out on demand.
