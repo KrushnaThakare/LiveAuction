@@ -31,6 +31,12 @@ export const AUDIENCE_DISPLAY_LAYOUTS = [
     description: 'Cinematic stage: live queue, podium portrait, bidding team showcase.',
     thumbClass: 'audThumbPremier',
   },
+  {
+    id: 'cinematic-esports',
+    label: 'Cinematic esports',
+    description: 'Night stadium and podium: player cutout or framed photo, metallic SOLD / UNSOLD reveal.',
+    thumbClass: 'audThumbCinematic',
+  },
 ];
 
 export function resolveAudienceLayoutId(config) {
