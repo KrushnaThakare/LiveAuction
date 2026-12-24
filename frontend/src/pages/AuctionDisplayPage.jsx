@@ -134,7 +134,10 @@ export default function AuctionDisplayPage() {
   const isSold = status === 'SOLD';
   const squadPickLabel = isSold ? formatSquadPickLabel(team?.playerCount) : null;
   const { soldOverlay, dismissOverlay } = useAuctionVerdictOverlay(auction, teams);
-  const audienceGavelEnabled = config?.overlayShowAudienceGavel !== false;
+  const audienceLayout = resolveAudienceLayoutId(config);
+  const cinematicEsportsLayout = audienceLayout === 'cinematic-esports';
+  // Cinematic esports presents SOLD / UNSOLD itself and holds it, so the gavel overlay stays off.
+  const audienceGavelEnabled = config?.overlayShowAudienceGavel !== false && !cinematicEsportsLayout;
   const recordBreakEnabled = audienceGavelEnabled && config?.overlayShowRecordBreak !== false;
   const [inlineVerdictFx, setInlineVerdictFx] = useState(null);
   const inlineVerdictHandledRef = useRef(null);
@@ -206,6 +209,13 @@ export default function AuctionDisplayPage() {
     if (audienceGavelEnabled || !soldOverlay) return;
     if (inlineVerdictHandledRef.current !== soldOverlay.sessionKey) return;
     if (soldOverlay.verdict === 'SOLD') {
+      if (ceremonyEnabled && cinematicEsportsLayout) {
+        const timer = window.setTimeout(() => {
+          beginCeremony(soldOverlay);
+          dismissOverlay();
+        }, GAVEL_SOLD_MS);
+        return () => window.clearTimeout(timer);
+      }
       if (ceremonyEnabled) beginCeremony(soldOverlay);
       dismissOverlay();
       return;
@@ -213,7 +223,7 @@ export default function AuctionDisplayPage() {
     if (soldOverlay.verdict === 'UNSOLD') {
       dismissOverlay();
     }
-  }, [audienceGavelEnabled, soldOverlay, ceremonyEnabled, beginCeremony, dismissOverlay]);
+  }, [audienceGavelEnabled, soldOverlay, ceremonyEnabled, cinematicEsportsLayout, beginCeremony, dismissOverlay]);
 
   const handleGavelComplete = useCallback(() => {
     setGavelDone(true);
@@ -275,7 +285,6 @@ export default function AuctionDisplayPage() {
   const countdownBackgroundStyle = overlayDisplayStyle(config, { includeBackground: true });
   const logoSrc = config?.logoUrl ? resolveUrl(config.logoUrl) : null;
   const namePlate = splitNameForPlate(player?.name);
-  const audienceLayout = resolveAudienceLayoutId(config);
   const leaguePremierLayout = audienceLayout === 'league-premier';
   const inlineVerdictCelebrate = !audienceGavelEnabled && inlineVerdictFx?.key
     ? { key: inlineVerdictFx.key, type: inlineVerdictFx.type }
@@ -292,7 +301,7 @@ export default function AuctionDisplayPage() {
       style={screenStyle}
     >
       <OverlayFullscreenButton />
-      {!audienceGavelEnabled && !leaguePremierLayout && (
+      {!audienceGavelEnabled && !leaguePremierLayout && !cinematicEsportsLayout && (
         <AudienceInlineVerdictEffects
           effectKey={inlineVerdictFx?.key}
           type={inlineVerdictFx?.type}
@@ -432,7 +441,7 @@ export default function AuctionDisplayPage() {
         />
       )}
 
-      {audienceMode !== 'squadBoard' && (
+      {audienceMode !== 'squadBoard' && !(cinematicEsportsLayout && audienceMode === 'audience') && (
         <TeamMaxBidStrip teams={teams} auction={auction} config={config} />
       )}
 

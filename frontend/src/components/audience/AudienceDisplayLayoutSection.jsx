@@ -7,6 +7,7 @@ const THUMB_CLASS = {
   audThumbNeon: thumb.thumbNeon,
   audThumbGold: thumb.thumbGold,
   audThumbPremier: thumb.thumbPremier,
+  audThumbCinematic: thumb.thumbCinematic,
 };
 
 export default function AudienceDisplayLayoutSection({ selected, onSelect, onApplyThemeColors }) {
