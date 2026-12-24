@@ -14,6 +14,7 @@ export function applyAudienceDisplayDefaults(settings) {
     overlayAudienceFontZones: null,
     overlayShowTeamMaxBid: true,
     overlayAudienceLayout: 'classic',
+    overlayAudiencePlayerCutout: true,
   };
 }
 

@@ -2,7 +2,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 
 const MODEL_URL = '/models/modnet/modnet-fp16.onnx';
-const MAX_SIDE = 1200;
+const MAX_SIDE = 2048;
 const MODEL_SIDE = 512;
 
 ort.env.wasm.wasmPaths = { wasm: wasmUrl };
@@ -217,7 +217,7 @@ async function cutOut(url) {
   if (!box) return null;
   const trimmed = new OffscreenCanvas(box.width, box.height);
   trimmed.getContext('2d').drawImage(canvas, -box.left, -box.top);
-  const blob = await trimmed.convertToBlob({ type: 'image/webp', quality: 0.92 });
+  const blob = await trimmed.convertToBlob({ type: 'image/png' });
   return { blob, meta: box };
 }
 

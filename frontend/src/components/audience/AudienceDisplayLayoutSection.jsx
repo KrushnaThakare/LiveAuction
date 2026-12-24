@@ -11,7 +11,13 @@ const THUMB_CLASS = {
   audThumbPro: thumb.thumbPro,
 };
 
-export default function AudienceDisplayLayoutSection({ selected, onSelect, onApplyThemeColors }) {
+export default function AudienceDisplayLayoutSection({
+  selected,
+  onSelect,
+  playerCutoutEnabled = true,
+  onPlayerCutoutChange,
+  onApplyThemeColors,
+}) {
   return (
     <section className="card p-4 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -62,6 +68,27 @@ export default function AudienceDisplayLayoutSection({ selected, onSelect, onApp
           );
         })}
       </div>
+      {onPlayerCutoutChange ? (
+        <label
+          className="flex items-start gap-3 rounded-lg p-3 border cursor-pointer"
+          style={{ borderColor: 'var(--color-border)', background: 'var(--color-surface-2)' }}
+        >
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={playerCutoutEnabled}
+            onChange={(e) => onPlayerCutoutChange(e.target.checked)}
+          />
+          <span className="text-xs">
+            <strong className="block" style={{ color: 'var(--color-text)' }}>
+              Player photo cutout (Cinematic Esports Pro)
+            </strong>
+            <span style={{ color: 'var(--color-text-secondary)' }}>
+              Show background-removed player cutouts. Turn off to show framed photos with zero processing if live auction lags.
+            </span>
+          </span>
+        </label>
+      ) : null}
     </section>
   );
 }

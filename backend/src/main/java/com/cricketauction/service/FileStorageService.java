@@ -61,6 +61,10 @@ public class FileStorageService {
         return saveFile(file, "players/" + tournamentId);
     }
 
+    public String savePlayerCutout(Long tournamentId, MultipartFile file) throws IOException {
+        return saveFile(file, "players/" + tournamentId + "/cutouts");
+    }
+
     public String saveTournamentBanner(MultipartFile file) throws IOException {
         return saveFile(file, "tournaments");
     }

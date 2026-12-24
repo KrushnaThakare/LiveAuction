@@ -277,6 +277,10 @@ public class Tournament {
     @Builder.Default
     private String overlayAudienceLayout = "classic";
 
+    @Column(name = "overlay_audience_player_cutout")
+    @Builder.Default
+    private Boolean overlayAudiencePlayerCutout = true;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

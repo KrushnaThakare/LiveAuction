@@ -43,7 +43,8 @@ export default function AudienceDisplayCinematicEsportsPro({
   const live = useMemo(() => ({ state: liveState, player, auction, team }), [liveState, player, auction, team]);
   const { view, viewKey, leaving } = useStageTransition(liveKey, live, STAGE_EXIT_MS);
 
-  usePrepareCutouts(tournamentId);
+  const cutoutEnabled = config?.overlayAudiencePlayerCutout !== false;
+  usePrepareCutouts(cutoutEnabled ? tournamentId : null);
 
   const waiting = view.state === 'waiting';
   const closed = view.state === 'sold' || view.state === 'unsold';
@@ -72,6 +73,7 @@ export default function AudienceDisplayCinematicEsportsPro({
                 sold={view.state === 'sold'}
                 team={view.team}
                 teamName={view.auction?.highestBidderTeamName}
+                cutoutEnabled={cutoutEnabled}
               />
               <PlayerInfoPanelPro
                 player={view.player}

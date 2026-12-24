@@ -145,6 +145,14 @@ public class PlayerService {
     public PlayerResponse updatePlayerImageUrl(Long id, String imageUrl) {
         Player player = findById(id);
         player.setImageUrl(imageUrl);
+        player.setCutoutImageUrl(null);
+        player = playerRepository.save(player);
+        return mapToResponse(player);
+    }
+
+    public PlayerResponse updatePlayerCutoutUrl(Long id, String cutoutImageUrl) {
+        Player player = findById(id);
+        player.setCutoutImageUrl(cutoutImageUrl);
         player = playerRepository.save(player);
         return mapToResponse(player);
     }
@@ -156,7 +164,11 @@ public class PlayerService {
         player.setRole(playerRoleService.resolveRole(tournament, request.getRole()));
         player.setBasePrice(request.getBasePrice());
         if (request.getImageUrl() != null) {
-            player.setImageUrl(googleDriveUtil.convertToDirectLink(request.getImageUrl()));
+            String nextUrl = googleDriveUtil.convertToDirectLink(request.getImageUrl());
+            if (!nextUrl.equals(player.getImageUrl())) {
+                player.setCutoutImageUrl(null);
+            }
+            player.setImageUrl(nextUrl);
         }
         player.setCricheroesProfileUrl(ExcelParserUtil.normalizeCricHeroesProfileUrl(request.getCricheroesProfileUrl()));
         player.setCricheroesPlayerId(ExcelParserUtil.extractCricHeroesPlayerId(request.getCricheroesProfileUrl()));
@@ -282,6 +294,7 @@ public class PlayerService {
                 .basePrice(player.getBasePrice())
                 .currentBid(player.getCurrentBid())
                 .imageUrl(player.getImageUrl())
+                .cutoutImageUrl(player.getCutoutImageUrl())
                 .cricheroesProfileUrl(player.getCricheroesProfileUrl())
                 .cricheroesPlayerId(player.getCricheroesPlayerId())
                 .statsMatches(player.getStatsMatches())
