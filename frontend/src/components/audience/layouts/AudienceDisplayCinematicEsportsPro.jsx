@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { usePrepareCutouts } from '../../../hooks/usePlayerCutout';
 import { useStageTransition } from '../../../hooks/useStageTransition';
 import { audiencePoolStats } from '../../../utils/audienceDisplayShared';
 import { splitNameForPlate } from '../../../utils/playerNamePlate';
@@ -24,6 +25,7 @@ const STATUS_TEXT = { waiting: 'Standby', active: 'Bidding open', sold: 'Sold', 
  * SOLD / UNSOLD are held by this layout until the next player (see ResultOverlayPro).
  */
 export default function AudienceDisplayCinematicEsportsPro({
+  tournamentId,
   title,
   logoSrc,
   sponsorImageUrl,
@@ -40,6 +42,8 @@ export default function AudienceDisplayCinematicEsportsPro({
   const liveKey = liveState === 'waiting' ? 'waiting' : `${auction.sessionId}:${player.id}`;
   const live = useMemo(() => ({ state: liveState, player, auction, team }), [liveState, player, auction, team]);
   const { view, viewKey, leaving } = useStageTransition(liveKey, live, STAGE_EXIT_MS);
+
+  usePrepareCutouts(tournamentId);
 
   const waiting = view.state === 'waiting';
   const closed = view.state === 'sold' || view.state === 'unsold';
@@ -63,7 +67,12 @@ export default function AudienceDisplayCinematicEsportsPro({
             <WaitingScreenPro title={title} logoSrc={logoSrc} />
           ) : (
             <>
-              <PlayerShowcasePro player={view.player} />
+              <PlayerShowcasePro
+                player={view.player}
+                sold={view.state === 'sold'}
+                team={view.team}
+                teamName={view.auction?.highestBidderTeamName}
+              />
               <PlayerInfoPanelPro
                 player={view.player}
                 namePlate={splitNameForPlate(view.player.name)}

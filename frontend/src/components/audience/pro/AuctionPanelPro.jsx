@@ -22,20 +22,21 @@ export default function AuctionPanelPro({ auction, team, money, bidPopToken, clo
 
   return (
     <section className={`${s.panel} ${s.auctionPanel} ${s.bidPanel} ${pulse} ${closed ? s.auctionClosed : ''}`} aria-hidden={closed}>
-      <div className={s.bidHead}>
-        <p className={s.kicker}>Current bid</p>
-        {auction?.nextBidAmount ? (
-          <p className={s.nextPill}>Next<strong>{money(auction.nextBidAmount)}</strong></p>
-        ) : null}
+      <div className={s.panelHead}>
+        <div className={s.bidHead}>
+          <p className={s.kicker}>Current bid</p>
+          {auction?.nextBidAmount ? (
+            <p className={s.nextPill}>Next<strong>{money(auction.nextBidAmount)}</strong></p>
+          ) : null}
+        </div>
+        <p className={s.bidAmount} style={{ fontSize: fitTextPro(amount.length, 22, 4.4, 0.6) }} aria-label={amount}>
+          {[...amount].map((char, index) => (
+            // Keyed from the right so only changed digits roll in.
+            <span key={`${amount.length - index}-${char}`} aria-hidden>{char}</span>
+          ))}
+        </p>
       </div>
-      <p className={s.bidAmount} style={{ fontSize: fitTextPro(amount.length, 22, 4.4, 0.6) }} aria-label={amount}>
-        {[...amount].map((char, index) => (
-          // Keyed from the right so only changed digits roll in.
-          <span key={`${amount.length - index}-${char}`} aria-hidden>{char}</span>
-        ))}
-      </p>
-
-      <div className={s.teamDivider} aria-hidden />
+      <div className={s.panelDivider} aria-hidden />
       <p className={s.kicker}>Leading team</p>
       <div key={viewKey} className={`${s.teamRow} ${leaving ? s.teamLeaving : ''}`}>
         {viewKey === 'none' ? (
