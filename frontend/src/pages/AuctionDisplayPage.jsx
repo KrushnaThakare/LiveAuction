@@ -135,8 +135,8 @@ export default function AuctionDisplayPage() {
   const squadPickLabel = isSold ? formatSquadPickLabel(team?.playerCount) : null;
   const { soldOverlay, dismissOverlay } = useAuctionVerdictOverlay(auction, teams);
   const audienceLayout = resolveAudienceLayoutId(config);
-  const cinematicEsportsLayout = audienceLayout === 'cinematic-esports';
-  // Cinematic esports presents SOLD / UNSOLD itself and holds it, so the gavel overlay stays off.
+  const cinematicEsportsLayout = audienceLayout === 'cinematic-esports' || audienceLayout === 'cinematic-esports-pro';
+  // Cinematic esports / Pro present SOLD / UNSOLD themselves and hold it, so the gavel overlay stays off.
   const audienceGavelEnabled = config?.overlayShowAudienceGavel !== false && !cinematicEsportsLayout;
   const recordBreakEnabled = audienceGavelEnabled && config?.overlayShowRecordBreak !== false;
   const [inlineVerdictFx, setInlineVerdictFx] = useState(null);

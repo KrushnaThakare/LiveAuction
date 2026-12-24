@@ -37,6 +37,12 @@ export const AUDIENCE_DISPLAY_LAYOUTS = [
     description: 'Night stadium and podium: player cutout or framed photo, metallic SOLD / UNSOLD reveal.',
     thumbClass: 'audThumbCinematic',
   },
+  {
+    id: 'cinematic-esports-pro',
+    label: 'Cinematic Esports Pro',
+    description: 'Floating 3D player over a glowing podium ring, arena light shafts and metallic SOLD / UNSOLD reveal.',
+    thumbClass: 'audThumbPro',
+  },
 ];
 
 export function resolveAudienceLayoutId(config) {
