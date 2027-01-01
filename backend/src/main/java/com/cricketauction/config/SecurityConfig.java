@@ -108,6 +108,7 @@ public class SecurityConfig {
 
                 // ── SUPER_ADMIN only ──────────────────────────────────────────
                 .requestMatchers(HttpMethod.POST, "/api/tournaments").hasRole("SUPER_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/tournaments/*/clone").hasRole("SUPER_ADMIN")
                 .requestMatchers(HttpMethod.PUT,  "/api/tournaments/*").hasRole("SUPER_ADMIN")
                 .requestMatchers(HttpMethod.DELETE,"/api/tournaments/*").hasRole("SUPER_ADMIN")
                 .requestMatchers("/api/tournaments/*/registration/**").hasRole("SUPER_ADMIN")
