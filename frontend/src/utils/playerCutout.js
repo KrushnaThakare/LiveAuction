@@ -1,7 +1,7 @@
 import { driveImg } from './driveImage';
 import { resolveUrl } from './resolveUrl';
 
-const STORE = 'player-cutouts-v2';
+const STORE = 'player-cutouts-v3';
 const STORE_LIMIT = 400;
 const MEMORY_LIMIT = 60;
 const JOB_TIMEOUT_MS = 45000;
@@ -143,7 +143,7 @@ export function warmPlayerCutouts() {
   }
 }
 
-/** Builds a lossless PNG cutout blob for uploading to the server, or null if not usable. */
+/** Builds a cutout blob for uploading to the server, or null if not usable. */
 export async function buildPlayerCutoutBlob(src) {
   if (!src) return null;
   const outcome = await enqueue(src, false);

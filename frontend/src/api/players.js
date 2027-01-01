@@ -29,7 +29,7 @@ export const playerApi = {
   },
   uploadCutout: (tournamentId, playerId, blob) => {
     const fd = new FormData();
-    fd.append('file', blob, 'cutout.png');
+    fd.append('file', blob, blob.type === 'image/webp' ? 'cutout.webp' : 'cutout.png');
     return api.post(`/tournaments/${tournamentId}/players/${playerId}/cutout`, fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
