@@ -8,7 +8,7 @@ import PlayerCard from '../components/players/PlayerCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
 import Modal from '../components/common/Modal';
-import { exportPlayersList } from '../utils/playersExport';
+import { exportPlayersList, exportPlayersSheetPdf } from '../utils/playersExport';
 import { formatRole, getPlayerRoles, getAuctionDisplayName } from '../utils/formatters';
 import { resolveUrl } from '../utils/resolveUrl';
 import { matchesPlayerIdOrName } from '../utils/playerSearch';
@@ -377,6 +377,15 @@ export default function PlayersPage() {
     );
   };
 
+  const handleExportSheetPdf = () => {
+    if (players.length === 0) { toast.error('No players to export'); return; }
+    exportPlayersSheetPdf(
+      filteredPlayers,
+      getAuctionDisplayName(activeTournament, activeTournament?.name),
+      resolveUrl(activeTournament?.logoUrl),
+    );
+  };
+
   const filteredPlayers = players.filter(p =>
     matchesPlayerIdOrName(p, search) &&
     (roleFilter === 'ALL'   || p.role   === roleFilter)   &&
@@ -418,6 +427,10 @@ export default function PlayersPage() {
               <button className="btn-secondary" onClick={handleExport}>
                 <Download size={15} />
                 Export List
+              </button>
+              <button className="btn-secondary" onClick={handleExportSheetPdf}>
+                <Download size={15} />
+                Export Sheet PDF
               </button>
               <button className="btn-secondary" onClick={handleFetchAllStats} disabled={bulkStatsFetching}>
                 <BarChart3 size={15} />
