@@ -157,6 +157,14 @@ public class PlayerService {
         return mapToResponse(player);
     }
 
+    /**
+     * An empty cutout URL (unlike null, "not built yet") records that this photo should stay framed.
+     * The cutout file is kept because a cloned tournament may share it.
+     */
+    public PlayerResponse useFramedPhoto(Long id) {
+        return updatePlayerCutoutUrl(id, "");
+    }
+
     public PlayerResponse updatePlayer(Long id, com.cricketauction.dto.PlayerRequest request) {
         Player player = findById(id);
         Tournament tournament = player.getTournament();

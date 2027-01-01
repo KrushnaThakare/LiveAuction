@@ -1,21 +1,24 @@
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 
-const MODEL_URL = '/models/modnet/modnet-fp16.onnx';
+const PORTRAIT_MODEL = '/models/modnet/modnet-fp16.onnx';
+const OBJECT_MODEL = '/models/isnet/isnet-fp16.onnx';
 const MAX_SIDE = 2048;
-const MODEL_SIDE = 512;
+const PORTRAIT_SIDE = 512;
+const OBJECT_SIDE = 1024;
 
 ort.env.wasm.wasmPaths = { wasm: wasmUrl };
 ort.env.wasm.numThreads = 1; // threads need cross-origin isolation headers the app does not send
 
-let sessionTask = null;
+const sessions = new Map();
 
-function getSession() {
-  if (!sessionTask) {
-    sessionTask = ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'] });
-    sessionTask.catch(() => { sessionTask = null; });
+function getSession(modelUrl) {
+  if (!sessions.has(modelUrl)) {
+    const task = ort.InferenceSession.create(modelUrl, { executionProviders: ['wasm'] });
+    task.catch(() => sessions.delete(modelUrl));
+    sessions.set(modelUrl, task);
   }
-  return sessionTask;
+  return sessions.get(modelUrl);
 }
 
 function drawTo(source, width, height) {
@@ -78,18 +81,68 @@ function isUsable(matte) {
   return coverage > 0.06 && coverage < 0.92 && unsure / solid < 0.35;
 }
 
-async function predictMatte(source, width, height) {
-  const scale = MODEL_SIDE / Math.min(width, height);
-  const w = Math.max(32, Math.round((width * scale) / 32) * 32);
-  const h = Math.max(32, Math.round((height * scale) / 32) * 32);
+async function runModel(modelUrl, source, w, h, normalise) {
   const { data } = drawTo(source, w, h).ctx.getImageData(0, 0, w, h);
   const input = new Float32Array(3 * w * h);
   for (let i = 0; i < w * h; i += 1) {
-    for (let c = 0; c < 3; c += 1) input[c * w * h + i] = data[i * 4 + c] / 127.5 - 1;
+    for (let c = 0; c < 3; c += 1) input[c * w * h + i] = normalise(data[i * 4 + c]);
   }
-  const session = await getSession();
+  const session = await getSession(modelUrl);
   const output = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', input, [1, 3, h, w]) });
-  return { matte: Float32Array.from(output[session.outputNames[0]].data), w, h };
+  const matte = Float32Array.from(output[session.outputNames[0]].data);
+  keepMainSubject(matte, w, h);
+  return { matte, w, h };
+}
+
+/** Fine hair and edges, but loses people who wear headgear, hold something or stand far away. */
+function portraitMatte(source, width, height) {
+  const scale = PORTRAIT_SIDE / Math.min(width, height);
+  const w = Math.max(32, Math.round((width * scale) / 32) * 32);
+  const h = Math.max(32, Math.round((height * scale) / 32) * 32);
+  return runModel(PORTRAIT_MODEL, source, w, h, (value) => value / 127.5 - 1);
+}
+
+/** Slower general model that keeps helmets, caps, bats and full-length players. */
+function objectMatte(source) {
+  return runModel(OBJECT_MODEL, source, OBJECT_SIDE, OBJECT_SIDE, (value) => (value - 128) / 256);
+}
+
+function matteCanvas({ matte, w, h }) {
+  const mask = new ImageData(w, h);
+  for (let i = 0; i < matte.length; i += 1) mask.data[i * 4 + 3] = Math.max(0, Math.min(1, matte[i])) * 255;
+  const canvas = new OffscreenCanvas(w, h);
+  canvas.getContext('2d').putImageData(mask, 0, 0);
+  return canvas;
+}
+
+function resizeMatte(source, w, h) {
+  const { data } = drawTo(matteCanvas(source), w, h).ctx.getImageData(0, 0, w, h);
+  return { matte: Float32Array.from({ length: w * h }, (_, i) => data[i * 4 + 3] / 255), w, h };
+}
+
+const harden = (matte) => matte.map((value) => Math.max(0, Math.min(1, (value - 0.25) / 0.6)));
+
+/** Keeps the portrait result whenever the object model confirms it; otherwise trusts the object model. */
+async function bestMatte(source, width, height) {
+  const portrait = await portraitMatte(source, width, height);
+  const object = await objectMatte(source);
+  const check = resizeMatte(object, portrait.w, portrait.h).matte;
+  let subject = 1;
+  let missing = 0;
+  let extra = 0;
+  for (let i = 0; i < check.length; i += 1) {
+    if (check[i] > 0.5) subject += 1;
+    if (check[i] > 0.7 && portrait.matte[i] < 0.3) missing += 1;
+    else if (check[i] < 0.3 && portrait.matte[i] > 0.7) extra += 1;
+  }
+  const complete = isUsable(portrait.matte) && missing / subject < 0.02;
+  if (complete && extra / subject < 0.05) return { ...portrait, matte: harden(portrait.matte) };
+
+  // The object model can be half-sure inside a body; the portrait model often knows that part well.
+  const detail = resizeMatte(portrait, object.w, object.h).matte;
+  const merged = harden(object.matte.map((value, i) => (value > 0.2 ? Math.max(value, detail[i]) : value)));
+  if (isUsable(merged)) return { ...object, matte: merged };
+  return complete ? { ...portrait, matte: harden(portrait.matte) } : null;
 }
 
 function blurRows(values, width, height, radius) {
@@ -155,21 +208,7 @@ function measureSubject(data, width, height) {
     }
   }
   if (right < left) return null;
-  const edgeRun = (x) => {
-    let run = 0;
-    for (let y = top; y <= bottom; y += 1) if (data[(y * width + x) * 4 + 3] > 200) run += 1;
-    return run / (bottom - top + 1);
-  };
-  return {
-    left,
-    top,
-    width: right - left + 1,
-    height: bottom - top + 1,
-    // Where the photo itself cuts the body off, the display fades that side instead of showing a hard edge.
-    fadeBottom: bottom >= height - 3,
-    fadeLeft: left <= 2 && edgeRun(Math.min(2, width - 1)) > 0.06,
-    fadeRight: right >= width - 3 && edgeRun(Math.max(0, width - 3)) > 0.06,
-  };
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
 const RETRY_AFTER_MS = [1500, 4000];
@@ -198,16 +237,9 @@ async function cutOut(url) {
   const image = ctx.getImageData(0, 0, width, height);
 
   if (!hasTransparency(image.data)) {
-    const { matte, w, h } = await predictMatte(canvas, width, height);
-    keepMainSubject(matte, w, h);
-    if (!isUsable(matte)) return null;
-    const mask = new ImageData(w, h);
-    for (let i = 0; i < matte.length; i += 1) {
-      mask.data[i * 4 + 3] = Math.max(0, Math.min(1, (matte[i] - 0.25) / 0.6)) * 255;
-    }
-    const small = new OffscreenCanvas(w, h);
-    small.getContext('2d').putImageData(mask, 0, 0);
-    const alpha = drawTo(small, width, height).ctx.getImageData(0, 0, width, height).data;
+    const best = await bestMatte(canvas, width, height);
+    if (!best) return null;
+    const alpha = drawTo(matteCanvas(best), width, height).ctx.getImageData(0, 0, width, height).data;
     for (let i = 3; i < alpha.length; i += 4) image.data[i] = alpha[i];
     cleanEdges(image.data, width, height);
     ctx.putImageData(image, 0, 0);
@@ -217,15 +249,10 @@ async function cutOut(url) {
   if (!box) return null;
   const trimmed = new OffscreenCanvas(box.width, box.height);
   trimmed.getContext('2d').drawImage(canvas, -box.left, -box.top);
-  const blob = await trimmed.convertToBlob({ type: 'image/webp', quality: 0.95 });
-  return { blob, meta: box };
+  return trimmed.convertToBlob({ type: 'image/webp', quality: 0.95 });
 }
 
 self.onmessage = async ({ data }) => {
-  if (data.type === 'warm') {
-    getSession().catch(() => {});
-    return;
-  }
   try {
     self.postMessage({ id: data.id, result: await cutOut(data.url) });
   } catch (error) {
