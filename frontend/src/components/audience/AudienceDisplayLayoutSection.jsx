@@ -84,7 +84,7 @@ export default function AudienceDisplayLayoutSection({
               Player photo cutout (Cinematic Esports Pro)
             </strong>
             <span style={{ color: 'var(--color-text-secondary)' }}>
-              Show background-removed player cutouts. Turn off to show framed photos with zero processing if live auction lags.
+              Show the cutouts built on the Players page. Players without one, or everyone when this is off, appear in a photo frame.
             </span>
           </span>
         </label>

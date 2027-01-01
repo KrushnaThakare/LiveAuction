@@ -34,6 +34,8 @@ export const playerApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  useFramedPhoto: (tournamentId, playerId) =>
+    api.delete(`/tournaments/${tournamentId}/players/${playerId}/cutout`),
   fetchCricHeroesStats: (tournamentId, playerId) =>
     api.post(`/tournaments/${tournamentId}/players/${playerId}/cricheroes/fetch-stats`),
   cleanInvalidCricHeroesProfiles: (tournamentId) =>

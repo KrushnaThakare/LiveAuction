@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { usePrepareCutouts } from '../../../hooks/usePlayerCutout';
 import { useStageTransition } from '../../../hooks/useStageTransition';
 import { audiencePoolStats } from '../../../utils/audienceDisplayShared';
 import { splitNameForPlate } from '../../../utils/playerNamePlate';
@@ -25,7 +24,6 @@ const STATUS_TEXT = { waiting: 'Standby', active: 'Bidding open', sold: 'Sold', 
  * SOLD / UNSOLD are held by this layout until the next player (see ResultOverlayPro).
  */
 export default function AudienceDisplayCinematicEsportsPro({
-  tournamentId,
   title,
   logoSrc,
   sponsorImageUrl,
@@ -44,7 +42,6 @@ export default function AudienceDisplayCinematicEsportsPro({
   const { view, viewKey, leaving } = useStageTransition(liveKey, live, STAGE_EXIT_MS);
 
   const cutoutEnabled = config?.overlayAudiencePlayerCutout !== false;
-  usePrepareCutouts(cutoutEnabled ? tournamentId : null);
 
   const waiting = view.state === 'waiting';
   const closed = view.state === 'sold' || view.state === 'unsold';

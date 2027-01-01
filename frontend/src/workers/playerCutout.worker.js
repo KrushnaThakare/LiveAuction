@@ -155,21 +155,7 @@ function measureSubject(data, width, height) {
     }
   }
   if (right < left) return null;
-  const edgeRun = (x) => {
-    let run = 0;
-    for (let y = top; y <= bottom; y += 1) if (data[(y * width + x) * 4 + 3] > 200) run += 1;
-    return run / (bottom - top + 1);
-  };
-  return {
-    left,
-    top,
-    width: right - left + 1,
-    height: bottom - top + 1,
-    // Where the photo itself cuts the body off, the display fades that side instead of showing a hard edge.
-    fadeBottom: bottom >= height - 3,
-    fadeLeft: left <= 2 && edgeRun(Math.min(2, width - 1)) > 0.06,
-    fadeRight: right >= width - 3 && edgeRun(Math.max(0, width - 3)) > 0.06,
-  };
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
 const RETRY_AFTER_MS = [1500, 4000];
@@ -217,15 +203,10 @@ async function cutOut(url) {
   if (!box) return null;
   const trimmed = new OffscreenCanvas(box.width, box.height);
   trimmed.getContext('2d').drawImage(canvas, -box.left, -box.top);
-  const blob = await trimmed.convertToBlob({ type: 'image/webp', quality: 0.95 });
-  return { blob, meta: box };
+  return trimmed.convertToBlob({ type: 'image/webp', quality: 0.95 });
 }
 
 self.onmessage = async ({ data }) => {
-  if (data.type === 'warm') {
-    getSession().catch(() => {});
-    return;
-  }
   try {
     self.postMessage({ id: data.id, result: await cutOut(data.url) });
   } catch (error) {

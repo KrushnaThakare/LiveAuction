@@ -117,6 +117,15 @@ public class PlayerController {
         }
     }
 
+    @DeleteMapping("/{playerId}/cutout")
+    public ResponseEntity<ApiResponse<PlayerResponse>> useFramedPhoto(
+            @PathVariable Long tournamentId,
+            @PathVariable Long playerId) {
+        PlayerResponse updated = playerService.useFramedPhoto(playerId);
+        overlayPushService.pushSnapshot(tournamentId);
+        return ResponseEntity.ok(ApiResponse.success("Framed photo will be used", updated));
+    }
+
     @PostMapping("/{playerId}/cricheroes/fetch-stats")
     public ResponseEntity<ApiResponse<PlayerResponse>> fetchCricHeroesStats(
             @PathVariable Long tournamentId,

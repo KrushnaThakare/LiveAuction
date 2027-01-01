@@ -5,6 +5,7 @@ import { playerApi } from '../api/players';
 import { auctionApi } from '../api/auction';
 import { teamApi } from '../api/teams';
 import PlayerCard from '../components/players/PlayerCard';
+import CutoutReviewModal from '../components/players/CutoutReviewModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
 import Modal from '../components/common/Modal';
@@ -13,9 +14,9 @@ import { formatRole, getPlayerRoles, getAuctionDisplayName } from '../utils/form
 import { resolveUrl } from '../utils/resolveUrl';
 import { matchesPlayerIdOrName } from '../utils/playerSearch';
 import { hasCricHeroesProfile, hasPlayerStats, isCricHeroesProfileUrl, statValue } from '../utils/playerStats';
-import { buildPlayerCutoutBlob, playerPhotoUrl } from '../utils/playerCutout';
+import { buildPlayerCutoutBlob, playerPhotoUrl, releaseCutoutWorker } from '../utils/playerCutout';
 import toast from 'react-hot-toast';
-import { BarChart3, Users, Upload, Search, Download, X, RefreshCw, Plus, ImagePlus, Trash2, Sparkles } from 'lucide-react';
+import { BarChart3, Users, Upload, Search, Download, X, RefreshCw, Plus, ImagePlus, Trash2, Sparkles, Images } from 'lucide-react';
 
 const STATUS_FILTERS = ['ALL', 'AVAILABLE', 'SOLD', 'UNSOLD', 'IN_AUCTION', 'RETAINED'];
 
@@ -28,7 +29,8 @@ export default function PlayersPage() {
   const [loading, setLoading]   = useState(false);
   const [uploading, setUploading] = useState(false);
   const [buildingCutouts, setBuildingCutouts] = useState(false);
-  const [cutoutProgress, setCutoutProgress] = useState({ done: 0, total: 0 });
+  const [cutoutProgress, setCutoutProgress] = useState({ done: 0, total: 0, minutesLeft: null });
+  const [showCutoutReview, setShowCutoutReview] = useState(false);
   const [search, setSearch]           = useState('');
   const [roleFilter, setRoleFilter]   = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -82,43 +84,65 @@ export default function PlayersPage() {
     return () => clearTimeout(id);
   }, [fetchPlayers]);
 
-  const buildCutoutsForPlayers = useCallback(async (targets) => {
-    if (!activeTournament) return;
-    const pending = (targets || []).filter((p) => p?.id && p.imageUrl && !p.cutoutImageUrl);
-    if (pending.length === 0) {
+  const replacePlayer = (updated) => {
+    if (updated) setPlayers((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+  };
+
+  const buildCutouts = async (targets) => {
+    if (!activeTournament || buildingCutouts) return;
+    if (targets.length === 0) {
       toast.success('All player cutouts are already built');
       return;
     }
-    setBuildingCutouts(true);
-    setCutoutProgress({ done: 0, total: pending.length });
+    const startedAt = Date.now();
     let built = 0;
+    let framed = 0;
+    let failed = 0;
+    setBuildingCutouts(true);
+    setCutoutProgress({ done: 0, total: targets.length, minutesLeft: null });
     try {
-      for (let i = 0; i < pending.length; i += 1) {
-        const player = pending[i];
+      for (let i = 0; i < targets.length; i += 1) {
+        const player = targets[i];
         try {
           const blob = await buildPlayerCutoutBlob(playerPhotoUrl(player.imageUrl));
-          if (blob) {
-            const up = await playerApi.uploadCutout(activeTournament.id, player.id, blob);
-            const updated = up.data?.data;
-            if (updated) {
-              setPlayers((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-            }
-            built += 1;
-          }
+          const saved = blob
+            ? await playerApi.uploadCutout(activeTournament.id, player.id, blob)
+            : await playerApi.useFramedPhoto(activeTournament.id, player.id);
+          replacePlayer(saved.data?.data);
+          if (blob) built += 1;
+          else framed += 1;
         } catch {
-          // Skip individual failures so the remaining players still get cutouts.
+          failed += 1; // Keep going so the remaining players still get cutouts.
         }
-        setCutoutProgress({ done: i + 1, total: pending.length });
-      }
-      if (built > 0) {
-        toast.success(`Built ${built}/${pending.length} player cutout(s)`);
-      } else {
-        toast('No cutouts could be built from these photos');
+        const done = i + 1;
+        const minutesLeft = Math.ceil(((Date.now() - startedAt) / done) * (targets.length - done) / 60000);
+        setCutoutProgress({ done, total: targets.length, minutesLeft });
       }
     } finally {
+      releaseCutoutWorker();
       setBuildingCutouts(false);
     }
-  }, [activeTournament]);
+    const summary = [
+      `${built} cutout(s) built`,
+      framed && `${framed} will use the framed photo`,
+      failed && `${failed} could not be processed, try again`,
+    ].filter(Boolean).join(', ');
+    if (failed) toast.error(summary);
+    else toast.success(summary);
+  };
+
+  const handleUseFramedPhoto = async (player) => {
+    try {
+      const res = await playerApi.useFramedPhoto(activeTournament.id, player.id);
+      replacePlayer(res.data?.data);
+    } catch {
+      toast.error('Could not switch to the framed photo');
+    }
+  };
+
+  const cutoutProgressText = buildingCutouts
+    ? `Building cutouts ${cutoutProgress.done}/${cutoutProgress.total}${cutoutProgress.minutesLeft ? ` (about ${cutoutProgress.minutesLeft} min left)` : ''}`
+    : null;
 
   /* ── upload ── */
   const handleUpload = async (e) => {
@@ -451,13 +475,15 @@ export default function PlayersPage() {
               <button
                 type="button"
                 className="btn-secondary"
-                onClick={() => buildCutoutsForPlayers(players)}
+                onClick={() => buildCutouts(players.filter((p) => p.imageUrl && p.cutoutImageUrl == null))}
                 disabled={buildingCutouts || uploading}
               >
                 <Sparkles size={15} />
-                {buildingCutouts
-                  ? `Building cutouts ${cutoutProgress.done}/${cutoutProgress.total}`
-                  : 'Build Cutouts'}
+                {cutoutProgressText || 'Build Cutouts'}
+              </button>
+              <button type="button" className="btn-secondary" onClick={() => setShowCutoutReview(true)}>
+                <Images size={15} />
+                Review Cutouts
               </button>
             </>
           )}
@@ -565,6 +591,15 @@ export default function PlayersPage() {
           ))}
         </div>
       )}
+
+      <CutoutReviewModal
+        isOpen={showCutoutReview}
+        onClose={() => setShowCutoutReview(false)}
+        players={players}
+        progressText={cutoutProgressText}
+        onBuild={buildCutouts}
+        onUseFramed={handleUseFramedPhoto}
+      />
 
       {/* Edit Player Modal */}
       <Modal

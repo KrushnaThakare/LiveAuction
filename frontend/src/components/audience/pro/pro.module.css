@@ -423,12 +423,8 @@
   width: 100%;
   height: 100%;
   max-width: none;
-  --mask-x: linear-gradient(90deg, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
-  --mask-y: linear-gradient(0deg, transparent, #000 var(--fade-bottom));
-  -webkit-mask-image: var(--mask-x), var(--mask-y);
-  mask-image: var(--mask-x), var(--mask-y);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(0deg, transparent, #000 var(--fade-bottom));
+  mask-image: linear-gradient(0deg, transparent, #000 var(--fade-bottom));
 }
 
 .cutoutBack {
