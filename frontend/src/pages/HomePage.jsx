@@ -6,7 +6,7 @@ import TournamentForm from '../components/tournaments/TournamentForm';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
 import toast from 'react-hot-toast';
-import { Trophy, Plus, Users, ShieldCheck, CheckCircle, XCircle, Edit, Trash2, Upload, Share2 } from 'lucide-react';
+import { Trophy, Plus, Users, ShieldCheck, CheckCircle, XCircle, Edit, Trash2, Upload, Share2, Copy } from 'lucide-react';
 import { resolveUrl } from '../utils/resolveUrl';
 import { useAuth } from '../contexts/AuthContext';
 import { DEFAULT_PLAYER_ROLES, FOOTBALL_PLAYER_ROLES, roleConfigToLines, roleLinesToConfig } from '../utils/formatters';
@@ -62,6 +62,26 @@ export default function HomePage() {
       fetchTournaments();
     } finally {
       setEditSaving(false);
+    }
+  };
+
+  const [cloningId, setCloningId] = useState(null);
+
+  const handleClone = async (e, t) => {
+    e.stopPropagation();
+    if (cloningId) return;
+    const suggested = `${t.name} (Test Copy)`;
+    const input = window.prompt('Name for the cloned tournament (all teams, players, bid rules and settings will be copied as a fresh independent tournament):', suggested);
+    if (input === null) return;
+    setCloningId(t.id);
+    try {
+      const res = await tournamentApi.clone(t.id, input.trim());
+      const cloned = res.data?.data;
+      toast.success(`Cloned "${t.name}" as "${cloned?.name || input.trim()}"`);
+      await fetchTournaments();
+      if (cloned) selectTournament(cloned);
+    } catch { /* handled */ } finally {
+      setCloningId(null);
     }
   };
 
@@ -165,6 +185,17 @@ export default function HomePage() {
                 >
                   <Edit size={13} />
                 </button>
+                {isSuperAdmin && (
+                  <button
+                    onClick={(e) => handleClone(e, t)}
+                    disabled={cloningId === t.id}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: 'var(--color-surface-2)', color: 'var(--color-primary)', border: '1px solid var(--color-border)' }}
+                    title="Clone tournament (independent copy for testing)"
+                  >
+                    <Copy size={13} />
+                  </button>
+                )}
                 {isSuperAdmin && (
                   <button
                     onClick={(e) => handleDelete(e, t)}

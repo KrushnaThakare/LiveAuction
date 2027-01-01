@@ -67,6 +67,16 @@ public class TournamentController {
         }
     }
 
+    @PostMapping("/{id}/clone")
+    public ResponseEntity<ApiResponse<TournamentResponse>> cloneTournament(
+            @PathVariable Long id,
+            @RequestBody(required = false) java.util.Map<String, String> body) {
+        String name = body != null ? body.get("name") : null;
+        TournamentResponse cloned = tournamentService.cloneTournament(id, name);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Tournament cloned successfully", cloned));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteTournament(@PathVariable Long id) {
         tournamentService.deleteTournament(id);
