@@ -82,11 +82,11 @@ export default function PlayersPage() {
     return () => clearTimeout(id);
   }, [fetchPlayers]);
 
-  const buildCutoutsForPlayers = useCallback(async (targets, { quiet = false } = {}) => {
+  const buildCutoutsForPlayers = useCallback(async (targets) => {
     if (!activeTournament) return;
     const pending = (targets || []).filter((p) => p?.id && p.imageUrl && !p.cutoutImageUrl);
     if (pending.length === 0) {
-      if (!quiet) toast.success('All player cutouts are already built');
+      toast.success('All player cutouts are already built');
       return;
     }
     setBuildingCutouts(true);
@@ -112,7 +112,7 @@ export default function PlayersPage() {
       }
       if (built > 0) {
         toast.success(`Built ${built}/${pending.length} player cutout(s)`);
-      } else if (!quiet) {
+      } else {
         toast('No cutouts could be built from these photos');
       }
     } finally {
@@ -129,10 +129,6 @@ export default function PlayersPage() {
       const res = await playerApi.upload(activeTournament.id, file);
       toast.success(res.data.message);
       fetchPlayers();
-      const uploaded = res.data?.data || [];
-      if (uploaded.some((p) => p.imageUrl && !p.cutoutImageUrl)) {
-        buildCutoutsForPlayers(uploaded, { quiet: true });
-      }
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -255,9 +251,6 @@ export default function PlayersPage() {
       setEditPhotoFile(null);
       setEditPhotoPreview(null);
       fetchPlayers();
-      if (savedPlayer?.imageUrl && !savedPlayer.cutoutImageUrl) {
-        buildCutoutsForPlayers([savedPlayer], { quiet: true });
-      }
     } finally {
       setEditSaving(false);
     }

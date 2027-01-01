@@ -217,7 +217,7 @@ async function cutOut(url) {
   if (!box) return null;
   const trimmed = new OffscreenCanvas(box.width, box.height);
   trimmed.getContext('2d').drawImage(canvas, -box.left, -box.top);
-  const blob = await trimmed.convertToBlob({ type: 'image/png' });
+  const blob = await trimmed.convertToBlob({ type: 'image/webp', quality: 0.95 });
   return { blob, meta: box };
 }
 

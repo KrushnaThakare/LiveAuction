@@ -46,7 +46,7 @@ function FramedFigure({ children, sold, team, teamName }) {
 
 /**
  * The player floats above the podium with the photo background removed. Uses the pre-built
- * cutout stored on upload when available; falls back to on-device removal or a 3D frame.
+ * cutout saved from the Players page when available; falls back to on-device removal or a 3D frame.
  */
 export default function PlayerShowcasePro({ player, sold, team, teamName, cutoutEnabled = true }) {
   const src = playerPhotoUrl(player?.imageUrl);
